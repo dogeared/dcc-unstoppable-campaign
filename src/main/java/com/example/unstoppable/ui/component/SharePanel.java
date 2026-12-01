@@ -9,7 +9,6 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
-import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
@@ -17,6 +16,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.server.VaadinRequest;
@@ -55,7 +55,7 @@ public class SharePanel extends Div {
         card.add(new Paragraph("Invite links are reusable until you revoke them. "
                 + "Viewers can read the sheet; editors can change it."));
 
-        ComboBox<AccessRole> role = roleField(AccessRole.VIEWER);
+        Select<AccessRole> role = roleField(AccessRole.VIEWER);
         IntegerField days = new IntegerField("Expires after (days)");
         days.setMin(0);
         days.setValue(30);
@@ -148,7 +148,7 @@ public class SharePanel extends Div {
         dialog.add(new Paragraph("The link URL stays the same. Changing the role or "
                 + "visibility takes effect immediately."));
 
-        ComboBox<AccessRole> role = roleField(invite.role());
+        Select<AccessRole> role = roleField(invite.role());
         Checkbox publicLink = publicField(invite.publicAccess(), invite.role());
         role.addValueChangeListener(event -> syncVisibility(role.getValue(), publicLink));
 
@@ -175,8 +175,8 @@ public class SharePanel extends Div {
         dialog.open();
     }
 
-    private static ComboBox<AccessRole> roleField(AccessRole value) {
-        ComboBox<AccessRole> role = new ComboBox<>("Role");
+    private static Select<AccessRole> roleField(AccessRole value) {
+        Select<AccessRole> role = new Select<>("Role");
         role.setItems(AccessRole.VIEWER, AccessRole.EDITOR);
         role.setItemLabelGenerator(selected -> selected.name().toLowerCase());
         role.setValue(value);

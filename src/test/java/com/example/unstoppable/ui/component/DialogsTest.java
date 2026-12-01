@@ -8,7 +8,9 @@ import com.example.unstoppable.ui.UiFixtures;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.select.Select;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -87,6 +89,20 @@ class DialogsTest extends SpringBrowserlessTest {
     }
 
     @Test
+    void achievementDialogUsesSelectForFloorAndFreeformComboBoxForName() {
+        AchievementDialog dialog = new AchievementDialog(service,
+                UiFixtures.CAMPAIGN_ID, "owner", List.of("First blood"), null, () -> {
+                });
+        test(dialog).open();
+
+        assertTrue(find(Select.class, dialog).all().stream()
+                .anyMatch(select -> "Floor".equals(select.getLabel())));
+        ComboBox<?> name = find(ComboBox.class, dialog).first();
+        assertEquals("Achievement", name.getLabel());
+        assertTrue(name.isAllowCustomValue());
+    }
+
+    @Test
     void attemptDialogLogsAndEdits() {
         AtomicInteger saved = new AtomicInteger();
         AttemptDialog add = new AttemptDialog(service, UiFixtures.CAMPAIGN_ID,
@@ -160,12 +176,12 @@ class DialogsTest extends SpringBrowserlessTest {
                 "owner", sheet.players(), sheet.totals(), saved::incrementAndGet);
         test(dialog).open();
 
-        List<com.vaadin.flow.component.combobox.ComboBox> combos =
-                find(com.vaadin.flow.component.combobox.ComboBox.class, dialog).all();
-        combos.get(1).setValue(Benefit.KEEP_STRIKE_UPGRADE);
-        combos.get(0).setValue(sheet.players().get(1));
-        combos.get(1).setValue(Benefit.MASTER_LEVEL1);
-        combos.get(1).setValue(Benefit.ELIMINATE_STARTING);
+        List<com.vaadin.flow.component.select.Select> selects =
+                find(com.vaadin.flow.component.select.Select.class, dialog).all();
+        selects.get(1).setValue(Benefit.KEEP_STRIKE_UPGRADE);
+        selects.get(0).setValue(sheet.players().get(1));
+        selects.get(1).setValue(Benefit.MASTER_LEVEL1);
+        selects.get(1).setValue(Benefit.ELIMINATE_STARTING);
 
         test(button(dialog, "Buy benefit")).click();
 
@@ -188,9 +204,9 @@ class DialogsTest extends SpringBrowserlessTest {
                 });
         test(dialog).open();
 
-        List<com.vaadin.flow.component.combobox.ComboBox> combos =
-                find(com.vaadin.flow.component.combobox.ComboBox.class, dialog).all();
-        assertTrue(combos.stream().noneMatch(combo -> "Player".equals(combo.getLabel())));
+        List<com.vaadin.flow.component.select.Select> selects =
+                find(com.vaadin.flow.component.select.Select.class, dialog).all();
+        assertTrue(selects.stream().noneMatch(combo -> "Player".equals(combo.getLabel())));
 
         test(button(dialog, "Buy benefit")).click();
         verify(service).addPurchase(eq(UiFixtures.CAMPAIGN_ID), eq("owner"),

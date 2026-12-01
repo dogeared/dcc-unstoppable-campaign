@@ -7,10 +7,10 @@ import com.example.unstoppable.service.CampaignTotals;
 import com.example.unstoppable.ui.Ui;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
@@ -26,14 +26,14 @@ public class PurchaseDialog extends Dialog {
         setHeaderTitle("Buy a permanent benefit");
         setWidth("min(600px, 94vw)");
 
-        ComboBox<CampaignSheet.PlayerView> player = new ComboBox<>("Player");
+        Select<CampaignSheet.PlayerView> player = new Select<>("Player");
         player.setItems(players);
         player.setItemLabelGenerator(p -> "Player " + p.seat()
                 + (p.crawler() == null || p.crawler().isBlank() ? "" : " — " + p.crawler()));
         player.setValue(players.getFirst());
         player.setVisible(players.size() > 1);
 
-        ComboBox<Benefit> benefit = new ComboBox<>("Benefit");
+        Select<Benefit> benefit = new Select<>("Benefit");
         benefit.setItems(Benefit.values());
         benefit.setItemLabelGenerator(b -> b.label() + "  (" + b.costLabel() + " XP)");
         benefit.setValue(Benefit.ELIMINATE_STARTING);
@@ -43,8 +43,11 @@ public class PurchaseDialog extends Dialog {
         x.setStepButtonsVisible(true);
         x.setValue(0);
 
-        ComboBox<CampaignSheet.DeckSlotView> slot = new ComboBox<>("Deck slot");
-        slot.setItemLabelGenerator(s -> s.position() + " · " + s.baseCard()
+        Select<CampaignSheet.DeckSlotView> slot = new Select<>("Deck slot");
+        slot.setEmptySelectionAllowed(true);
+        slot.setEmptySelectionCaption("No deck slot");
+        slot.setItemLabelGenerator(s -> s == null ? ""
+                : s.position() + " · " + s.baseCard()
                 + (s.cardName() == null || s.cardName().equals(s.baseCard())
                         ? "" : " → " + s.cardName()));
         slot.setWidthFull();

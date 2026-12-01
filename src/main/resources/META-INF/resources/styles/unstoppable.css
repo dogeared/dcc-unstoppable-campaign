@@ -1518,6 +1518,23 @@ vaadin-dialog-overlay::part(header) {
   border-bottom: 1px solid var(--u-line);
 }
 
+/*
+ * Keep momentum scrolling inside a dropdown instead of chaining it to the
+ * page or dialog behind the overlay. Without this, dragging a short option
+ * list on mobile scrolls the sheet underneath.
+ */
+vaadin-combo-box-overlay,
+vaadin-select-overlay,
+vaadin-combo-box-overlay::part(overlay),
+vaadin-select-overlay::part(overlay),
+vaadin-combo-box-overlay::part(content),
+vaadin-select-overlay::part(content),
+vaadin-combo-box-scroller,
+vaadin-select-list-box::part(items) {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
 /* Off-screen clipboard fallback used by scripts/unstoppable.js. */
 .u-clipboard-proxy {
   position: fixed;
