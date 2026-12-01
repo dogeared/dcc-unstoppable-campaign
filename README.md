@@ -170,6 +170,15 @@ docker build -t unstoppable .
 | [`CI`](.github/workflows/ci.yml) | pushes to `main`, pull requests | Runs the backend (JUnit + JaCoCo) and frontend (Vitest) tests with coverage. On `main`, it publishes the badge data to the `badges` branch, creates a git tag for a new `pom.xml` version, pushes a container image to GHCR, and calls the deploy webhook. |
 | [`Snyk`](.github/workflows/snyk.yml) | pushes to `main`, pull requests, weekly | Runs `snyk test` on both the Maven and npm dependency trees plus `snyk code test`; fails on high or critical issues. Needs the `SNYK_TOKEN` repository secret. |
 
+### Auto-deploy allowlist
+
+The `Deploy` job posts `PROJECT=dcc-unstoppable-campaign` to the NAS deploy
+agent. The agent only deploys projects listed in
+`dogeared-central-infra/deploy/projects.json`; if this entry is missing or
+disabled the webhook returns `404 unknown project` and the job fails. After
+editing that file, copy it to `/volume1/docker/deploy/projects.json` on the NAS
+(the agent reloads it on the next request).
+
 ### Snyk pre-commit hook
 
 The repository ships a `pre-commit` hook that runs `snyk test` on the Maven

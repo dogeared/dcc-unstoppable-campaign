@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Maven one, in CI and in the pre-commit hook, so frontend advisories cannot
   slip past the high/critical gate. This is a CI-only patch; the application
   is unchanged.
+- README documents the NAS auto-deploy allowlist. The 1.0.0 Deploy job failed
+  with `404 unknown project` because the `dcc-unstoppable-campaign` entry had
+  been dropped from `dogeared-central-infra/deploy/projects.json`; the entry is
+  restored and the 1.0.0 image is deployed.
 
 ## [1.0.0] - 2026-11-30
 
