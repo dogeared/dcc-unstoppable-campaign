@@ -3,7 +3,9 @@ package com.example.unstoppable.ui;
 import com.example.unstoppable.domain.AccessRole;
 import com.example.unstoppable.domain.Benefit;
 import com.example.unstoppable.domain.CampaignStatus;
+import com.example.unstoppable.domain.CharacterPreset;
 import com.example.unstoppable.domain.Difficulty;
+import com.example.unstoppable.domain.PlayerMode;
 import com.example.unstoppable.service.CampaignSheet;
 import com.example.unstoppable.service.CampaignSummary;
 import com.example.unstoppable.service.CampaignTotals;
@@ -29,6 +31,10 @@ public final class UiFixtures {
     }
 
     public static CampaignSheet richSheet(AccessRole role) {
+        return richSheet(role, null);
+    }
+
+    public static CampaignSheet richSheet(AccessRole role, CharacterPreset preset) {
         CampaignSheet.DeckSlotView strike = new CampaignSheet.DeckSlotView(
                 UUID.randomUUID(), 1, "Strike", "Strike +1", true, "Sharpened",
                 true, true, "crossed out");
@@ -39,10 +45,13 @@ public final class UiFixtures {
                 false, null, false, true, null);
 
         CampaignSheet.PlayerView player1 = new CampaignSheet.PlayerView(
-                UUID.randomUUID(), 1, "Carl", "Human", "Crawler", 20, 10, 5,
-                "Signature A", "Signature B", List.of(strike, rest, mastered));
+                UUID.randomUUID(), 1, preset == null ? "Carl" : preset.label(),
+                "Human", "Crawler", 20, 10, 5,
+                "Signature A", "Signature B", preset,
+                List.of(strike, rest, mastered));
         CampaignSheet.PlayerView player2 = new CampaignSheet.PlayerView(
-                UUID.randomUUID(), 2, " ", "", "", 15, 5, 0, null, null, List.of());
+                UUID.randomUUID(), 2, " ", "", "", 15, 5, 0, null, null, null,
+                List.of());
 
         CampaignSheet.AttemptView win = new CampaignSheet.AttemptView(
                 UUID.randomUUID(), LocalDate.of(2026, 1, 2), true, "cleared it");
@@ -65,31 +74,45 @@ public final class UiFixtures {
                 5, null, null, null, null, null);
 
         return new CampaignSheet(CAMPAIGN_ID, "The Brave", Difficulty.NORMAL,
-                CampaignStatus.ACTIVE, role, List.of(player1, player2),
+                PlayerMode.COOP, CampaignStatus.ACTIVE, role, List.of(player1, player2),
                 List.of(floor1, floor2), List.of(purchase, second), totals());
     }
 
     public static CampaignSheet completedSheet(AccessRole role) {
         CampaignSheet rich = richSheet(role);
         return new CampaignSheet(rich.id(), rich.partyName(), rich.difficulty(),
-                CampaignStatus.COMPLETED, role, rich.players(), rich.floors(),
-                rich.purchases(), rich.totals());
+                rich.playerMode(), CampaignStatus.COMPLETED, role, rich.players(),
+                rich.floors(), rich.purchases(), rich.totals());
     }
 
     public static CampaignSheet emptySheet(AccessRole role) {
         CampaignSheet.PlayerView player = new CampaignSheet.PlayerView(
                 UUID.randomUUID(), 1, null, null, null, 0, 0, 0,
-                null, null, List.of());
+                null, null, null, List.of());
         CampaignSheet.FloorView floor = new CampaignSheet.FloorView(
                 1, 0, 0, 0, false, null, null, List.of(), List.of());
         return new CampaignSheet(UUID.randomUUID(), "Empty", Difficulty.HARD,
-                CampaignStatus.ACTIVE, role, List.of(player), List.of(floor),
-                List.of(), CampaignTotals.of(0, 0, 0, Difficulty.HARD));
+                PlayerMode.COOP, CampaignStatus.ACTIVE, role, List.of(player),
+                List.of(floor), List.of(), CampaignTotals.of(0, 0, 0, Difficulty.HARD));
+    }
+
+    public static CampaignSheet soloSheet(AccessRole role) {
+        CampaignSheet rich = richSheet(role);
+        return new CampaignSheet(rich.id(), rich.partyName(), rich.difficulty(),
+                PlayerMode.SOLO, rich.status(), role, List.of(rich.players().getFirst()),
+                rich.floors(), rich.purchases().stream()
+                        .filter(purchase -> purchase.seat() == 1).toList(),
+                rich.totals());
     }
 
     public static CampaignSummary summary(AccessRole role, CampaignStatus status) {
+        return summary(role, status, PlayerMode.COOP);
+    }
+
+    public static CampaignSummary summary(AccessRole role, CampaignStatus status,
+            PlayerMode playerMode) {
         return new CampaignSummary(UUID.randomUUID(), "Party " + role, Difficulty.NORMAL,
-                status, role, 3, 42, 17, Instant.now());
+                playerMode, status, role, 3, 42, 17, Instant.now());
     }
 
     public static InviteView invite(boolean usable) {

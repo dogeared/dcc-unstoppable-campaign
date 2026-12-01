@@ -69,6 +69,10 @@ public class DeckEntry {
         this.notes = notes;
     }
 
+    public void renameCard(String cardName) {
+        this.cardName = cardName;
+    }
+
     public void markEliminated(boolean eliminated) {
         this.eliminated = eliminated;
     }

@@ -6,11 +6,13 @@ import com.example.unstoppable.domain.Benefit;
 import com.example.unstoppable.domain.Campaign;
 import com.example.unstoppable.domain.CampaignMembership;
 import com.example.unstoppable.domain.CampaignStatus;
+import com.example.unstoppable.domain.CharacterPreset;
 import com.example.unstoppable.domain.DeckEntry;
 import com.example.unstoppable.domain.Difficulty;
 import com.example.unstoppable.domain.FloorAttempt;
 import com.example.unstoppable.domain.FloorProgress;
 import com.example.unstoppable.domain.Participant;
+import com.example.unstoppable.domain.PlayerMode;
 import com.example.unstoppable.domain.Purchase;
 import com.example.unstoppable.repository.AchievementRepository;
 import com.example.unstoppable.repository.CampaignMembershipRepository;
@@ -80,17 +82,21 @@ public class CampaignService {
 
     @Transactional
     public UUID create(String subject, String partyName, Difficulty difficulty) {
+        return create(subject, partyName, difficulty, PlayerMode.COOP);
+    }
+
+    @Transactional
+    public UUID create(String subject, String partyName, Difficulty difficulty,
+            PlayerMode playerMode) {
         requireText(partyName, "Party name");
-        Campaign campaign = new Campaign(subject, partyName.trim(), difficulty);
+        if (playerMode == null) {
+            throw new IllegalArgumentException("Choose solo or 2-player co-op");
+        }
+        Campaign campaign = new Campaign(subject, partyName.trim(), difficulty, playerMode);
         campaigns.save(campaign);
 
-        for (int seat = 1; seat <= 2; seat++) {
-            Participant participant = new Participant(campaign, seat);
-            participants.save(participant);
-            int position = 1;
-            for (String baseCard : DECK_BLUEPRINT) {
-                deckEntries.save(new DeckEntry(participant, position++, baseCard));
-            }
+        for (int seat = 1; seat <= playerMode.seats(); seat++) {
+            seedParticipant(campaign, seat);
         }
         for (int floor = 1; floor <= FLOOR_COUNT; floor++) {
             floorProgress.save(new FloorProgress(campaign, floor));
@@ -98,12 +104,44 @@ public class CampaignService {
         return campaign.getId();
     }
 
+    private void seedParticipant(Campaign campaign, int seat) {
+        Participant participant = new Participant(campaign, seat);
+        participants.save(participant);
+        int position = 1;
+        for (String baseCard : DECK_BLUEPRINT) {
+            deckEntries.save(new DeckEntry(participant, position++, baseCard));
+        }
+    }
+
     @Transactional
     public void updateParty(UUID campaignId, String subject, String partyName,
             Difficulty difficulty) {
         requireText(partyName, "Party name");
         CampaignAccess campaignAccess = access.requireEditable(campaignId, subject);
-        campaignAccess.campaign().updateParty(partyName.trim(), difficulty);
+        Campaign campaign = campaignAccess.campaign();
+        campaign.updateParty(partyName.trim(), difficulty, campaign.getPlayerMode());
+    }
+
+    @Transactional
+    public void updateParty(UUID campaignId, String subject, String partyName,
+            Difficulty difficulty, PlayerMode playerMode) {
+        requireText(partyName, "Party name");
+        if (playerMode == null) {
+            throw new IllegalArgumentException("Choose solo or 2-player co-op");
+        }
+        CampaignAccess campaignAccess = access.requireEditable(campaignId, subject);
+        Campaign campaign = campaignAccess.campaign();
+        PlayerMode previousMode = campaign.getPlayerMode();
+        campaign.updateParty(partyName.trim(), difficulty, playerMode);
+
+        if (previousMode == playerMode) {
+            return;
+        }
+        if (playerMode == PlayerMode.SOLO) {
+            participants.findByCampaignIdAndSeat(campaignId, 2).ifPresent(participants::delete);
+        } else if (participants.findByCampaignIdAndSeat(campaignId, 2).isEmpty()) {
+            seedParticipant(campaign, 2);
+        }
     }
 
     @Transactional
@@ -148,7 +186,8 @@ public class CampaignService {
                 long completed = floorProgress.findByCampaignIdOrderByFloorNumber(campaign.getId())
                         .stream().filter(f -> f.getCompletedAt() != null).count();
                 result.add(new CampaignSummary(campaign.getId(), campaign.getPartyName(),
-                        campaign.getDifficulty(), campaign.getStatus(), entry.getValue(),
+                        campaign.getDifficulty(), campaign.getPlayerMode(),
+                        campaign.getStatus(), entry.getValue(),
                         (int) completed, totals.finalScore(), totals.availableXp(),
                         campaign.getUpdatedAt()));
             });
@@ -197,7 +236,8 @@ public class CampaignService {
                     participant.getRace(), participant.getCrawlerClass(),
                     participant.getStartingHealth(), participant.getStartingMana(),
                     participant.getStartingGold(), participant.getSignatureLevel1(),
-                    participant.getSignatureLevel2(), deck));
+                    participant.getSignatureLevel2(), participant.getCharacterPreset(),
+                    deck));
         }
 
         Map<Integer, List<FloorAttempt>> attemptsByFloor = attempts
@@ -262,8 +302,8 @@ public class CampaignService {
                 campaign.getDifficulty());
 
         return new CampaignSheet(campaign.getId(), campaign.getPartyName(),
-                campaign.getDifficulty(), campaign.getStatus(), role,
-                players, floors, purchaseViews, totals);
+                campaign.getDifficulty(), campaign.getPlayerMode(), campaign.getStatus(),
+                role, players, floors, purchaseViews, totals);
     }
 
     // ---- players and decks --------------------------------------------------
@@ -281,6 +321,60 @@ public class CampaignService {
         participant.update(trim(crawler), trim(race), trim(crawlerClass),
                 startingHealth, startingMana, startingGold,
                 trim(signatureLevel1), trim(signatureLevel2));
+    }
+
+    /**
+     * Applies a premade character to a seat: sets the crawler name and fills
+     * Character Card A/B/C with that character's three starting cards. The deck
+     * slots remain normal editable slots, so later edits override the preset.
+     */
+    @Transactional
+    public void applyCharacterPreset(UUID campaignId, String subject, int seat,
+            CharacterPreset preset) {
+        requireEditable(campaignId, subject);
+        if (preset == null) {
+            throw new IllegalArgumentException("Choose a character");
+        }
+        Participant participant = participants.findByCampaignIdAndSeat(campaignId, seat)
+                .orElseThrow(() -> new IllegalArgumentException("No player in seat " + seat));
+        participant.updateCrawler(preset.label());
+        participant.updateCharacterPreset(preset);
+
+        List<DeckEntry> deck =
+                deckEntries.findByParticipantIdOrderByPosition(participant.getId());
+        List<String> cards = preset.startingCards();
+        for (int index = 0; index < cards.size(); index++) {
+            String baseCard = "Character Card " + (char) ('A' + index);
+            String cardName = cards.get(index);
+            deck.stream()
+                    .filter(entry -> baseCard.equals(entry.getBaseCard()))
+                    .findFirst()
+                    .ifPresent(entry -> entry.renameCard(cardName));
+        }
+    }
+
+    /**
+     * Clears the premade-character selection and the crawler name. Character
+     * Card A/B/C return to their blank base labels so they can be filled in
+     * freely.
+     */
+    @Transactional
+    public void clearCharacterPreset(UUID campaignId, String subject, int seat) {
+        requireEditable(campaignId, subject);
+        Participant participant = participants.findByCampaignIdAndSeat(campaignId, seat)
+                .orElseThrow(() -> new IllegalArgumentException("No player in seat " + seat));
+        participant.updateCharacterPreset(null);
+        participant.updateCrawler(null);
+
+        List<DeckEntry> deck =
+                deckEntries.findByParticipantIdOrderByPosition(participant.getId());
+        for (int index = 0; index < 3; index++) {
+            String baseCard = "Character Card " + (char) ('A' + index);
+            deck.stream()
+                    .filter(entry -> baseCard.equals(entry.getBaseCard()))
+                    .findFirst()
+                    .ifPresent(entry -> entry.renameCard(baseCard));
+        }
     }
 
     @Transactional

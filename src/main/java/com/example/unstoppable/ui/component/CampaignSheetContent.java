@@ -2,6 +2,7 @@ package com.example.unstoppable.ui.component;
 
 import com.example.unstoppable.domain.AccessRole;
 import com.example.unstoppable.domain.CampaignStatus;
+import com.example.unstoppable.domain.PlayerMode;
 import com.example.unstoppable.service.CampaignSheet;
 import com.example.unstoppable.service.CurrentUser;
 import com.example.unstoppable.service.InviteService;
@@ -156,6 +157,9 @@ public class CampaignSheetContent extends Div {
 
         Div players = new Div();
         players.addClassName("player-grid");
+        if (sheet.playerMode() == PlayerMode.SOLO) {
+            players.addClassName("player-grid-solo");
+        }
         for (CampaignSheet.PlayerView player : sheet.players()) {
             players.add(playerPanel(player));
         }
@@ -226,7 +230,7 @@ public class CampaignSheetContent extends Div {
 
         Div head = new Div();
         head.addClassName("player-head");
-        Span title = new Span("Player " + player.seat()
+        Span title = new Span(playerLabel(player)
                 + (player.crawler() == null || player.crawler().isBlank()
                         ? "" : " — " + player.crawler()));
         head.add(title);
@@ -250,6 +254,11 @@ public class CampaignSheetContent extends Div {
         panel.add(deckHead);
         panel.add(deck(player));
         return panel;
+    }
+
+    private String playerLabel(CampaignSheet.PlayerView player) {
+        return sheet.playerMode() == PlayerMode.SOLO
+                ? "Player" : "Player " + player.seat();
     }
 
     private Div deck(CampaignSheet.PlayerView player) {
@@ -358,7 +367,10 @@ public class CampaignSheetContent extends Div {
         Div header = new Div();
         header.addClassName("data-row");
         header.addClassName("data-head");
-        header.add(cell("Player", "data-cell"));
+        boolean showPlayer = sheet.playerMode() != PlayerMode.SOLO;
+        if (showPlayer) {
+            header.add(cell("Player", "data-cell"));
+        }
         header.add(cell("Benefit", "data-cell data-wide"));
         header.add(cell("Cost", "data-cell"));
         header.add(cell("Target", "data-cell"));
@@ -367,9 +379,11 @@ public class CampaignSheetContent extends Div {
         for (CampaignSheet.PurchaseView purchase : sheet.purchases()) {
             Div row = new Div();
             row.addClassName("data-row");
-            row.add(cell("P" + purchase.seat()
-                    + (purchase.crawler() == null ? "" : " · " + purchase.crawler()),
-                    "data-cell"));
+            if (showPlayer) {
+                row.add(cell("P" + purchase.seat()
+                        + (purchase.crawler() == null ? "" : " · " + purchase.crawler()),
+                        "data-cell"));
+            }
             String benefit = purchase.benefit().label();
             if (purchase.xValue() != null) {
                 benefit += " (X = " + purchase.xValue() + ")";

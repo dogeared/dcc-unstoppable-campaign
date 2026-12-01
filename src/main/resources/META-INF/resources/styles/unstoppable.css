@@ -941,6 +941,10 @@ vaadin-integer-field {
   margin-top: 0.9rem;
 }
 
+.player-grid-solo {
+  grid-template-columns: 1fr;
+}
+
 .player-panel {
   border: 2px solid var(--u-paper-ink);
   overflow: hidden;

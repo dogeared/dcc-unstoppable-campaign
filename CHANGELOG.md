@@ -7,6 +7,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-11-30
+
+### Added
+
+- Campaigns are now solo or 2-player co-op. New campaigns default to solo;
+  owners can switch modes in the party editor, and switching 2-player co-op
+  back to solo warns that Player 2's crawler, deck cards, and purchases will
+  be deleted.
+- The six premade crawlers (Carl, Donut, Archie, Imani, Katia, and Prepotente)
+  are available as starting-character presets. Choosing one fills the crawler
+  name and Character Cards A/B/C; clearing it resets both.
+- The campaigns list shows each campaign's mode next to its difficulty.
+
+### Changed
+
+- Solo campaigns use a single **Player** tab in the editor, a full-width
+  Player panel on the sheet, no Player column in purchase tables, and no
+  player picker in the purchase dialog.
+- Campaign creation seeds one player for solo campaigns and two for co-op;
+  the sheet and deck lists no longer render an empty second player.
+- Updated Spring Boot to 4.1.3 and the PostgreSQL JDBC driver to 42.7.15 to
+  address security advisories.
+
 ## [0.4.0] - 2026-11-09
 
 ### Added

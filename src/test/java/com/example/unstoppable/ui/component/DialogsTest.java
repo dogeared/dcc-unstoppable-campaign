@@ -181,6 +181,24 @@ class DialogsTest extends SpringBrowserlessTest {
     }
 
     @Test
+    void purchaseDialogHidesPlayerPickerForSoloCampaigns() {
+        CampaignSheet solo = UiFixtures.soloSheet(AccessRole.OWNER);
+        PurchaseDialog dialog = new PurchaseDialog(service, UiFixtures.CAMPAIGN_ID,
+                "owner", solo.players(), solo.totals(), () -> {
+                });
+        test(dialog).open();
+
+        List<com.vaadin.flow.component.combobox.ComboBox> combos =
+                find(com.vaadin.flow.component.combobox.ComboBox.class, dialog).all();
+        assertTrue(combos.stream().noneMatch(combo -> "Player".equals(combo.getLabel())));
+
+        test(button(dialog, "Buy benefit")).click();
+        verify(service).addPurchase(eq(UiFixtures.CAMPAIGN_ID), eq("owner"),
+                eq(solo.players().getFirst().id()), eq(Benefit.ELIMINATE_STARTING),
+                any(), any(), any(), any(), any());
+    }
+
+    @Test
     void purchaseDialogSaveErrorSurfaces() {
         doThrow(new IllegalArgumentException("Too expensive")).when(service)
                 .addPurchase(any(), any(), any(), any(), any(), any(), any(), any(), any());
