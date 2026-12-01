@@ -52,7 +52,13 @@ public class CampaignInvite {
 
     public CampaignInvite(Campaign campaign, String tokenHash, AccessRole role,
             boolean publicAccess, String createdBySub, Instant expiresAt) {
-        this.id = UUID.randomUUID();
+        this(UUID.randomUUID(), campaign, tokenHash, role, publicAccess, createdBySub,
+                expiresAt);
+    }
+
+    public CampaignInvite(UUID id, Campaign campaign, String tokenHash, AccessRole role,
+            boolean publicAccess, String createdBySub, Instant expiresAt) {
+        this.id = id;
         this.campaign = campaign;
         this.tokenHash = tokenHash;
         this.createdBySub = createdBySub;
@@ -61,8 +67,18 @@ public class CampaignInvite {
         apply(role, publicAccess);
     }
 
+    public InviteStatus status(Instant now) {
+        if (revokedAt != null) {
+            return InviteStatus.REVOKED;
+        }
+        if (expiresAt != null && !expiresAt.isAfter(now)) {
+            return InviteStatus.EXPIRED;
+        }
+        return InviteStatus.USABLE;
+    }
+
     public boolean isUsable(Instant now) {
-        return revokedAt == null && (expiresAt == null || expiresAt.isAfter(now));
+        return status(now) == InviteStatus.USABLE;
     }
 
     public void update(AccessRole role, boolean publicAccess) {

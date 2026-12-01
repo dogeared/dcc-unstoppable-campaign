@@ -18,6 +18,7 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.component.textfield.IntegerField;
@@ -456,6 +457,68 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
 
         verify(inviteService).update(eq(UiFixtures.CAMPAIGN_ID), eq("owner"),
                 eq(invite.id()), eq(AccessRole.VIEWER), eq(true));
+    }
+
+    @Test
+    void shareGridLabelsExpiredAndRevokedLinksSeparately() {
+        InviteView usable = UiFixtures.invite(true);
+        InviteView expired = UiFixtures.invite(false);
+        InviteView revoked = UiFixtures.revokedInvite();
+        when(inviteService.list(any(), any())).thenReturn(List.of(usable, expired, revoked));
+        openEditor(new CampaignSheetFixture(UiFixtures.richSheet(AccessRole.OWNER)));
+
+        test(find(TabSheet.class).first()).select("Share");
+        Grid invites = gridWithHeader("Role");
+        Span usableStatus = (Span) test(invites).renderCellComponent(0, 4);
+        Span expiredStatus = (Span) test(invites).renderCellComponent(1, 4);
+        Span revokedStatus = (Span) test(invites).renderCellComponent(2, 4);
+
+        assertEquals("usable", usableStatus.getText());
+        assertTrue(usableStatus.getClassNames().contains("chip-accent"));
+        assertEquals("expired", expiredStatus.getText());
+        assertTrue(expiredStatus.getClassNames().contains("chip-warn"));
+        assertEquals("revoked", revokedStatus.getText());
+        assertTrue(revokedStatus.getClassNames().contains("chip-danger"));
+    }
+
+    @Test
+    void shareGridCopiesAUsableLinkAgain() {
+        InviteView invite = UiFixtures.invite(true);
+        when(inviteService.list(any(), any())).thenReturn(List.of(invite));
+        when(inviteService.recoverToken(eq(UiFixtures.CAMPAIGN_ID), eq("owner"),
+                eq(invite.id()))).thenReturn("recovered-token");
+        openEditor(new CampaignSheetFixture(UiFixtures.richSheet(AccessRole.OWNER)));
+
+        test(find(TabSheet.class).first()).select("Share");
+        Grid invites = gridWithHeader("Role");
+        Component actions = test(invites).renderCellComponent(0, 5);
+        Button copy = find(Button.class, actions).all().stream()
+                .filter(button -> "Copy".equals(button.getText()))
+                .findFirst().orElseThrow();
+        assertTrue(copy.isEnabled());
+        test(copy).click();
+
+        verify(inviteService).recoverToken(UiFixtures.CAMPAIGN_ID, "owner", invite.id());
+        Dialog dialog = find(Dialog.class).all().stream()
+                .filter(open -> "Invite link ready".equals(open.getHeaderTitle()))
+                .findFirst().orElseThrow();
+        TextField url = find(TextField.class, dialog).first();
+        assertTrue(url.getValue().endsWith("/join/recovered-token"));
+    }
+
+    @Test
+    void shareGridCannotCopyLegacyLinks() {
+        InviteView legacy = UiFixtures.legacyInvite();
+        when(inviteService.list(any(), any())).thenReturn(List.of(legacy));
+        openEditor(new CampaignSheetFixture(UiFixtures.richSheet(AccessRole.OWNER)));
+
+        test(find(TabSheet.class).first()).select("Share");
+        Grid invites = gridWithHeader("Role");
+        Component actions = test(invites).renderCellComponent(0, 5);
+        Button copy = find(Button.class, actions).all().stream()
+                .filter(button -> "Copy".equals(button.getText()))
+                .findFirst().orElseThrow();
+        assertFalse(copy.isEnabled());
     }
 
     @Test

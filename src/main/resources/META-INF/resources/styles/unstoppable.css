@@ -593,6 +593,12 @@ vaadin-integer-field {
   border-color: rgba(229, 72, 77, 0.4);
 }
 
+.chip-warn {
+  color: #f0c46a;
+  background: rgba(240, 196, 106, 0.12);
+  border-color: rgba(240, 196, 106, 0.42);
+}
+
 /* ------------------------------------------------------------------- stats */
 
 .stat-grid {
@@ -1058,6 +1064,12 @@ vaadin-integer-field {
 .paper .chip-danger {
   background: rgba(229, 72, 77, 0.16);
   color: #8f1114;
+}
+
+.paper .chip-warn {
+  background: rgba(196, 132, 32, 0.16);
+  color: #7a5410;
+  border-color: rgba(140, 92, 16, 0.42);
 }
 
 /* ------------------------------------------------------------- data lists */

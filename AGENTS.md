@@ -54,7 +54,8 @@ to `host.docker.internal:8084`.
   views.
 - Access checks always go through `CampaignAccessService`; never compare
   `ownerSub` in a view.
-- Invite tokens are hashed at rest. Never log or persist a raw token.
+- Invite tokens are derived from the invite id with a server secret and stored
+  only as a hash. Never log or persist a raw token.
 - UI strings are plain English; the app has no localization layer.
 - All styles live in `src/main/resources/META-INF/resources/styles/unstoppable.css`
   and all browser JavaScript in `src/main/frontend/scripts/`; do not hardcode

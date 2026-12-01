@@ -177,6 +177,7 @@ class DomainTest {
         assertNull(forever.getExpiresAt());
         assertNull(forever.getRevokedAt());
         assertTrue(forever.isUsable(now));
+        assertEquals(InviteStatus.USABLE, forever.status(now));
         assertFalse(forever.isPublicAccess());
 
         CampaignInvite publicLink = new CampaignInvite(campaign, "hash4", AccessRole.VIEWER,
@@ -189,12 +190,19 @@ class DomainTest {
         CampaignInvite expired = new CampaignInvite(campaign, "hash2", AccessRole.EDITOR, false,
                 "owner", now.minusSeconds(1));
         assertFalse(expired.isUsable(now));
+        assertEquals(InviteStatus.EXPIRED, expired.status(now));
 
         CampaignInvite revoked = new CampaignInvite(campaign, "hash3", AccessRole.EDITOR, false,
                 "owner", null);
         revoked.revoke();
         assertNotNull(revoked.getRevokedAt());
         assertFalse(revoked.isUsable(now));
+        assertEquals(InviteStatus.REVOKED, revoked.status(now));
+
+        CampaignInvite revokedButExpired = new CampaignInvite(campaign, "hash6",
+                AccessRole.EDITOR, false, "owner", now.minusSeconds(1));
+        revokedButExpired.revoke();
+        assertEquals(InviteStatus.REVOKED, revokedButExpired.status(now));
     }
 
     @Test
