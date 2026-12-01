@@ -9,6 +9,7 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.IntegerField;
 
 import java.time.LocalDate;
@@ -25,7 +26,7 @@ public class AchievementDialog extends Dialog {
         setHeaderTitle(edit ? "Edit achievement" : "Add achievement");
         setWidth("min(520px, 94vw)");
 
-        ComboBox<Integer> floor = new ComboBox<>("Floor");
+        Select<Integer> floor = new Select<>("Floor");
         floor.setItems(IntStream.rangeClosed(1, CampaignService.FLOOR_COUNT).boxed().toList());
         floor.setItemLabelGenerator(value -> "Floor " + value);
         floor.setValue(edit ? existing.floorNumber() : 1);

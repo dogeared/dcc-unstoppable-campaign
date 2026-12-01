@@ -13,7 +13,7 @@ import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
-import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H1;
@@ -186,10 +186,10 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
 
         TabSheet tabs = find(TabSheet.class).first();
         test(tabs).select("Players");
-        ComboBox<CharacterPreset> preset = find(ComboBox.class).all().stream()
+        Select<CharacterPreset> preset = find(Select.class).all().stream()
                 .filter(combo -> "Starting character".equals(combo.getLabel()))
                 .findFirst()
-                .map(combo -> (ComboBox<CharacterPreset>) combo)
+                .map(combo -> (Select<CharacterPreset>) combo)
                 .orElseThrow();
 
         preset.setValue(CharacterPreset.DONUT);
@@ -197,10 +197,10 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
         verify(campaignService).applyCharacterPreset(eq(UiFixtures.CAMPAIGN_ID),
                 eq("owner"), eq(1), eq(CharacterPreset.DONUT));
 
-        ComboBox<CharacterPreset> reloadedPreset = find(ComboBox.class).all().stream()
+        Select<CharacterPreset> reloadedPreset = find(Select.class).all().stream()
                 .filter(combo -> "Starting character".equals(combo.getLabel()))
                 .findFirst()
-                .map(combo -> (ComboBox<CharacterPreset>) combo)
+                .map(combo -> (Select<CharacterPreset>) combo)
                 .orElseThrow();
         TextField crawler = find(TextField.class).all().stream()
                 .filter(field -> "Crawler".equals(field.getLabel()))
@@ -217,10 +217,10 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
 
         TabSheet tabs = find(TabSheet.class).first();
         test(tabs).select("Players");
-        ComboBox<CharacterPreset> preset = find(ComboBox.class).all().stream()
+        Select<CharacterPreset> preset = find(Select.class).all().stream()
                 .filter(combo -> "Starting character".equals(combo.getLabel()))
                 .findFirst()
-                .map(combo -> (ComboBox<CharacterPreset>) combo)
+                .map(combo -> (Select<CharacterPreset>) combo)
                 .orElseThrow();
         TextField crawler = find(TextField.class).all().stream()
                 .filter(field -> "Crawler".equals(field.getLabel()))
@@ -243,10 +243,10 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
 
         TabSheet tabs = find(TabSheet.class).first();
         test(tabs).select("Players");
-        ComboBox<CharacterPreset> preset = find(ComboBox.class).all().stream()
+        Select<CharacterPreset> preset = find(Select.class).all().stream()
                 .filter(combo -> "Starting character".equals(combo.getLabel()))
                 .findFirst()
-                .map(combo -> (ComboBox<CharacterPreset>) combo)
+                .map(combo -> (Select<CharacterPreset>) combo)
                 .orElseThrow();
 
         preset.setValue(null);
@@ -254,10 +254,10 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
         verify(campaignService).clearCharacterPreset(eq(UiFixtures.CAMPAIGN_ID),
                 eq("owner"), eq(1));
 
-        ComboBox<CharacterPreset> reloadedPreset = find(ComboBox.class).all().stream()
+        Select<CharacterPreset> reloadedPreset = find(Select.class).all().stream()
                 .filter(combo -> "Starting character".equals(combo.getLabel()))
                 .findFirst()
-                .map(combo -> (ComboBox<CharacterPreset>) combo)
+                .map(combo -> (Select<CharacterPreset>) combo)
                 .orElseThrow();
         TextField crawler = find(TextField.class).all().stream()
                 .filter(field -> "Crawler".equals(field.getLabel()))
@@ -374,7 +374,7 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
         openEditor(new CampaignSheetFixture(UiFixtures.richSheet(AccessRole.OWNER)));
 
         test(find(TabSheet.class).first()).select("Share");
-        ComboBox<?> role = find(ComboBox.class).all().stream()
+        Select<?> role = find(Select.class).all().stream()
                 .filter(combo -> "Role".equals(combo.getLabel()))
                 .findFirst().orElseThrow();
 
@@ -387,7 +387,7 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
         openEditor(new CampaignSheetFixture(UiFixtures.richSheet(AccessRole.OWNER)));
 
         test(find(TabSheet.class).first()).select("Share");
-        ComboBox<?> role = find(ComboBox.class).all().stream()
+        Select<?> role = find(Select.class).all().stream()
                 .filter(combo -> "Role".equals(combo.getLabel()))
                 .findFirst().orElseThrow();
         Checkbox publicLink = find(Checkbox.class).all().stream()
@@ -405,9 +405,9 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
         openEditor(new CampaignSheetFixture(UiFixtures.richSheet(AccessRole.OWNER)));
 
         test(find(TabSheet.class).first()).select("Share");
-        ComboBox<AccessRole> role = find(ComboBox.class).all().stream()
+        Select<AccessRole> role = find(Select.class).all().stream()
                 .filter(combo -> "Role".equals(combo.getLabel()))
-                .findFirst().map(combo -> (ComboBox<AccessRole>) combo)
+                .findFirst().map(combo -> (Select<AccessRole>) combo)
                 .orElseThrow();
         Checkbox publicLink = find(Checkbox.class).all().stream()
                 .filter(box -> "Public link".equals(box.getLabel()))
@@ -443,7 +443,7 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
         Dialog dialog = find(Dialog.class).all().stream()
                 .filter(open -> "Edit invite link".equals(open.getHeaderTitle()))
                 .findFirst().orElseThrow();
-        ComboBox<AccessRole> role = find(ComboBox.class, dialog).first();
+        Select<AccessRole> role = find(Select.class, dialog).first();
         assertEquals(AccessRole.EDITOR, role.getValue());
 
         role.setValue(AccessRole.VIEWER);

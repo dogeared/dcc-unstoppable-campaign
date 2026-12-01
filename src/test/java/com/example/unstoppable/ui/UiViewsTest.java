@@ -13,7 +13,7 @@ import com.example.unstoppable.ui.component.AppFooter;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H1;
@@ -304,7 +304,7 @@ class UiViewsTest extends SpringBrowserlessTest {
         Dialog dialog = find(Dialog.class).all().stream()
                 .filter(open -> "Share this campaign".equals(open.getHeaderTitle()))
                 .findFirst().orElseThrow();
-        ComboBox<?> role = find(ComboBox.class, dialog).first();
+        Select<?> role = find(Select.class, dialog).first();
         assertEquals(AccessRole.VIEWER, role.getValue());
     }
 

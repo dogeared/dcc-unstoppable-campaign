@@ -7,14 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.2] - 2026-12-01
+
+### Fixed
+
+- Dropdowns on mobile no longer open the virtual keyboard as soon as they are
+  touched. Fixed-value pickers (difficulty, player, benefit, deck slot, floor,
+  role, and starting character) are now select-only and never show a keyboard.
+  The freeform achievement name opens its list on the first tap and shows the
+  keyboard on a second tap.
+- Scrolling the options in a dropdown no longer scrolls the page or dialog
+  behind the overlay.
+
 ## [1.0.1] - 2026-12-01
 
 ### Fixed
 
 - Snyk now scans the npm dependency tree (`package-lock.json`) alongside the
   Maven one, in CI and in the pre-commit hook, so frontend advisories cannot
-  slip past the high/critical gate. This is a CI-only patch; the application
-  is unchanged.
+  slip past the high/critical gate.
 - README documents the NAS auto-deploy allowlist. The 1.0.0 Deploy job failed
   with `404 unknown project` because the `dcc-unstoppable-campaign` entry had
   been dropped from `dogeared-central-infra/deploy/projects.json`; the entry is

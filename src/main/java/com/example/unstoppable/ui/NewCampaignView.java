@@ -7,7 +7,6 @@ import com.example.unstoppable.service.CurrentUser;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
@@ -15,6 +14,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.PageTitle;
@@ -59,7 +59,7 @@ public class NewCampaignView extends VerticalLayout {
         partyName.setPlaceholder("The brave and the doomed");
         partyName.setValueChangeMode(ValueChangeMode.EAGER);
 
-        ComboBox<Difficulty> difficulty = new ComboBox<>("Difficulty");
+        Select<Difficulty> difficulty = new Select<>("Difficulty");
         difficulty.setItems(Difficulty.values());
         difficulty.setItemLabelGenerator(Difficulty::label);
         difficulty.setValue(Difficulty.NORMAL);

@@ -18,7 +18,6 @@ import com.example.unstoppable.ui.component.SharePanel;
 import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.grid.Grid;
@@ -31,6 +30,7 @@ import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
+import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextArea;
@@ -187,7 +187,7 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
         partyName.setMaxLength(120);
         partyName.setWidthFull();
 
-        ComboBox<Difficulty> difficulty = new ComboBox<>("Difficulty");
+        Select<Difficulty> difficulty = new Select<>("Difficulty");
         difficulty.setItems(Difficulty.values());
         difficulty.setItemLabelGenerator(Difficulty::label);
         difficulty.setValue(sheet.difficulty());
@@ -295,11 +295,12 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
         TextField crawler = text("Crawler", player.crawler());
         String presetHelp = "Fills the crawler name and Character Cards A/B/C. "
                 + "Clearing this selection clears the crawler and character cards.";
-        ComboBox<CharacterPreset> preset = new ComboBox<>("Starting character");
+        Select<CharacterPreset> preset = new Select<>("Starting character");
         preset.setItems(CharacterPreset.values());
-        preset.setItemLabelGenerator(CharacterPreset::label);
+        preset.setItemLabelGenerator(chosen -> chosen == null ? "" : chosen.label());
         preset.setPlaceholder("Choose a premade character");
-        preset.setClearButtonVisible(true);
+        preset.setEmptySelectionAllowed(true);
+        preset.setEmptySelectionCaption("No starting character");
         preset.setHelperText(presetHelp);
         preset.setWidthFull();
         preset.setValue(player.characterPreset());
