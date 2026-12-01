@@ -155,7 +155,7 @@ mvn -Pproduction package
 ```
 
 The production profile builds the Vaadin frontend bundle. The resulting jar is
-`target/unstoppable-1.0.0.jar`.
+`target/unstoppable-1.0.1.jar`.
 
 The Docker image is a two-stage build (Maven build, then Temurin 21 JRE):
 
@@ -168,13 +168,22 @@ docker build -t unstoppable .
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
 | [`CI`](.github/workflows/ci.yml) | pushes to `main`, pull requests | Runs the backend (JUnit + JaCoCo) and frontend (Vitest) tests with coverage. On `main`, it publishes the badge data to the `badges` branch, creates a git tag for a new `pom.xml` version, pushes a container image to GHCR, and calls the deploy webhook. |
-| [`Snyk`](.github/workflows/snyk.yml) | pushes to `main`, pull requests, weekly | Runs `snyk test` and `snyk code test`; fails on high or critical issues. Needs the `SNYK_TOKEN` repository secret. |
+| [`Snyk`](.github/workflows/snyk.yml) | pushes to `main`, pull requests, weekly | Runs `snyk test` on both the Maven and npm dependency trees plus `snyk code test`; fails on high or critical issues. Needs the `SNYK_TOKEN` repository secret. |
+
+### Auto-deploy allowlist
+
+The `Deploy` job posts `PROJECT=dcc-unstoppable-campaign` to the NAS deploy
+agent. The agent only deploys projects listed in
+`dogeared-central-infra/deploy/projects.json`; if this entry is missing or
+disabled the webhook returns `404 unknown project` and the job fails. After
+editing that file, copy it to `/volume1/docker/deploy/projects.json` on the NAS
+(the agent reloads it on the next request).
 
 ### Snyk pre-commit hook
 
-The repository ships a `pre-commit` hook that runs `snyk test` (dependencies)
-and `snyk code test` (static analysis), and blocks the commit on any high or
-critical issue. Enable it once per clone:
+The repository ships a `pre-commit` hook that runs `snyk test` on the Maven
+and npm dependency trees plus `snyk code test` (static analysis), and blocks
+the commit on any high or critical issue. Enable it once per clone:
 
 ```bash
 npm install --global snyk   # if you don't have the CLI
