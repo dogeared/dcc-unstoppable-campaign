@@ -1,6 +1,7 @@
 package com.example.unstoppable.ui.component;
 
 import com.example.unstoppable.domain.AccessRole;
+import com.example.unstoppable.domain.InviteStatus;
 import com.example.unstoppable.service.CurrentUser;
 import com.example.unstoppable.service.InviteService;
 import com.example.unstoppable.service.InviteView;
@@ -111,12 +112,28 @@ public class SharePanel extends Div {
         grid.addColumn(invite -> invite.expiresAt() == null ? "never"
                 : invite.expiresAt().toString().substring(0, 10))
                 .setHeader("Expires").setAutoWidth(true);
-        grid.addComponentColumn(invite -> chip(invite.usable() ? "usable" : "revoked",
-                invite.usable() ? "chip-accent" : "chip-danger"))
+        grid.addComponentColumn(invite -> chip(invite.status().name().toLowerCase(),
+                statusClass(invite.status())))
                 .setHeader("Status").setAutoWidth(true);
         grid.addComponentColumn(invite -> {
             Div cell = new Div();
             cell.addClassName("invite-actions");
+
+            Button copy = new Button("Copy", event -> {
+                try {
+                    showInviteLink(inviteLink(inviteService.recoverToken(
+                            campaignId, currentUser.id(), invite.id())));
+                } catch (RuntimeException exception) {
+                    Ui.error(exception.getMessage());
+                }
+            });
+            copy.setEnabled(invite.copyable());
+            if (invite.usable() && !invite.copyable()) {
+                copy.setTooltipText("Links created before 1.1.0 can't be recovered. "
+                        + "Create a new link to share.");
+            }
+            copy.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
+            cell.add(copy);
 
             Button edit = new Button("Edit", event -> editInvite(invite));
             edit.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
@@ -266,5 +283,13 @@ public class SharePanel extends Div {
         chip.addClassName("chip");
         chip.addClassName(className);
         return chip;
+    }
+
+    private static String statusClass(InviteStatus status) {
+        return switch (status) {
+            case USABLE -> "chip-accent";
+            case EXPIRED -> "chip-warn";
+            case REVOKED -> "chip-danger";
+        };
     }
 }

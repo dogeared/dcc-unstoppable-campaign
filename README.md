@@ -74,6 +74,7 @@ these environment variables:
 | `KEYCLOAK_INTERNAL_URL` | Back-channel token/JWKS URL (may equal the public URL) |
 | `KEYCLOAK_REALM` | Realm name |
 | `KEYCLOAK_CLIENT_ID` | OIDC client id |
+| `INVITE_TOKEN_SECRET` | Secret used to derive invite tokens. Keep it stable: changing it stops existing links from being copyable. Set a unique value in production. |
 
 The client must be public, allow the authorization-code flow with PKCE, and
 register the redirect URI:
@@ -123,6 +124,7 @@ Environment overrides:
 | `KEYCLOAK_INTERNAL_URL` | — | Back-channel token/JWKS URL |
 | `KEYCLOAK_REALM` | — | Realm name |
 | `KEYCLOAK_CLIENT_ID` | — | OIDC client id |
+| `INVITE_TOKEN_SECRET` | Local placeholder | Secret used to derive invite tokens; keep it stable across deploys |
 
 If your provider uses a private or self-signed certificate, add its CA to the
 Java trust store used to run the app.
@@ -155,7 +157,7 @@ mvn -Pproduction package
 ```
 
 The production profile builds the Vaadin frontend bundle. The resulting jar is
-`target/unstoppable-1.0.2.jar`.
+`target/unstoppable-1.1.0.jar`.
 
 The Docker image is a two-stage build (Maven build, then Temurin 21 JRE):
 
@@ -212,7 +214,7 @@ On the NAS, copy the project to a folder used by Container Manager, then:
 
 ```bash
 cp .env.production.example .env
-# edit .env: set DB_PASSWORD and confirm URLs/network name
+# edit .env: set DB_PASSWORD, INVITE_TOKEN_SECRET, and confirm URLs/network name
 ```
 
 ### 2. Create the Container Manager project

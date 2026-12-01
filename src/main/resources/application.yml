@@ -20,6 +20,11 @@ spring:
     locations: classpath:db/migration
 
 app:
+  invite:
+    # Server secret used to derive invite tokens from their invite id. The
+    # token itself is never stored, so this value must stay stable for links
+    # to remain copyable. Override in production with INVITE_TOKEN_SECRET.
+    token-secret: ${INVITE_TOKEN_SECRET:dcc-unstoppable-local-invite-secret}
   keycloak:
     # Browser-facing Keycloak URL (authorization endpoint + token issuer).
     # Local development uses the shared Keycloak through the mkcert reverse

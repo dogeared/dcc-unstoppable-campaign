@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-01
+
+### Added
+
+- Usable invite links can be copied again from the Share tab, so an owner can
+  send the same link to more people without creating a new one.
+
+### Changed
+
+- Expired links are now labelled `expired` instead of sharing the `revoked`
+  status, so owners can tell a lapsed link from one they revoked.
+- Invite tokens are derived from the invite id and a server secret
+  (`INVITE_TOKEN_SECRET`) rather than generated at random. Only the token hash
+  is stored, so a database leak still cannot reveal a working link. Links
+  created before 1.1.0 keep working but cannot be copied; create a new link.
+
 ## [1.0.2] - 2026-12-01
 
 ### Fixed

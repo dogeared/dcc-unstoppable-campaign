@@ -5,6 +5,7 @@ import com.example.unstoppable.domain.Benefit;
 import com.example.unstoppable.domain.CampaignStatus;
 import com.example.unstoppable.domain.CharacterPreset;
 import com.example.unstoppable.domain.Difficulty;
+import com.example.unstoppable.domain.InviteStatus;
 import com.example.unstoppable.domain.PlayerMode;
 import com.example.unstoppable.service.CampaignSheet;
 import com.example.unstoppable.service.CampaignSummary;
@@ -116,16 +117,30 @@ public final class UiFixtures {
     }
 
     public static InviteView invite(boolean usable) {
+        return invite(usable ? InviteStatus.USABLE : InviteStatus.EXPIRED, usable);
+    }
+
+    public static InviteView invite(InviteStatus status, boolean copyable) {
+        Instant created = Instant.parse("2026-01-01T00:00:00Z");
+        Instant expires = status == InviteStatus.EXPIRED
+                ? Instant.parse("2026-01-15T00:00:00Z") : null;
+        Instant revoked = status == InviteStatus.REVOKED
+                ? Instant.parse("2026-01-10T00:00:00Z") : null;
         return new InviteView(UUID.randomUUID(), AccessRole.EDITOR, false,
-                Instant.parse("2026-01-01T00:00:00Z"),
-                usable ? null : Instant.parse("2026-01-15T00:00:00Z"),
-                null, usable);
+                created, expires, revoked, status, copyable);
+    }
+
+    public static InviteView revokedInvite() {
+        return invite(InviteStatus.REVOKED, false);
+    }
+
+    public static InviteView legacyInvite() {
+        return invite(InviteStatus.USABLE, false);
     }
 
     public static InviteView publicInvite(boolean usable) {
-        return new InviteView(UUID.randomUUID(), AccessRole.VIEWER, true,
-                Instant.parse("2026-01-01T00:00:00Z"),
-                usable ? null : Instant.parse("2026-01-15T00:00:00Z"),
-                null, usable);
+        InviteView invite = invite(usable);
+        return new InviteView(invite.id(), AccessRole.VIEWER, true, invite.createdAt(),
+                invite.expiresAt(), invite.revokedAt(), invite.status(), invite.copyable());
     }
 }

@@ -40,6 +40,7 @@ services:
       KEYCLOAK_INTERNAL_URL: ${KEYCLOAK_INTERNAL_URL:-http://keycloak:8080}
       KEYCLOAK_REALM: ${KEYCLOAK_REALM:-unstoppable}
       KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-unstoppable-app}
+      INVITE_TOKEN_SECRET: ${INVITE_TOKEN_SECRET:-dcc-unstoppable-local-invite-secret}
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:

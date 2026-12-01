@@ -41,6 +41,7 @@ services:
       KEYCLOAK_INTERNAL_URL: ${KEYCLOAK_INTERNAL_URL:-https://auth.dogeared.dev}
       KEYCLOAK_REALM: ${KEYCLOAK_REALM:-unstoppable}
       KEYCLOAK_CLIENT_ID: ${KEYCLOAK_CLIENT_ID:-unstoppable-app}
+      INVITE_TOKEN_SECRET: ${INVITE_TOKEN_SECRET:?set INVITE_TOKEN_SECRET in .env}
       JAVA_OPTS: ${JAVA_OPTS:--XX:MaxRAMPercentage=75}
     expose:
       - "8080"

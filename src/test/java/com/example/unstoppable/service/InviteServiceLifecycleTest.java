@@ -5,6 +5,7 @@ import com.example.unstoppable.domain.Campaign;
 import com.example.unstoppable.domain.CampaignInvite;
 import com.example.unstoppable.domain.CampaignMembership;
 import com.example.unstoppable.domain.Difficulty;
+import com.example.unstoppable.domain.InviteStatus;
 import com.example.unstoppable.repository.CampaignInviteRepository;
 import com.example.unstoppable.repository.CampaignMembershipRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -42,7 +43,7 @@ class InviteServiceLifecycleTest {
 
     @BeforeEach
     void setUp() {
-        service = new InviteService(invites, memberships, access);
+        service = new InviteService(invites, memberships, access, "test-secret");
         campaign = new Campaign("owner", "Party", Difficulty.NORMAL);
         when(access.requireOwner(any(), any()))
                 .thenAnswer(inv -> new CampaignAccess(campaign, AccessRole.OWNER));
@@ -59,6 +60,8 @@ class InviteServiceLifecycleTest {
         assertThat(created.view().role()).isEqualTo(AccessRole.EDITOR);
         assertThat(created.view().expiresAt()).isNotNull();
         assertThat(created.view().usable()).isTrue();
+        assertThat(created.view().copyable()).isTrue();
+        assertThat(created.view().status()).isEqualTo(InviteStatus.USABLE);
 
         ArgumentCaptor<CampaignInvite> captor = ArgumentCaptor.forClass(CampaignInvite.class);
         verify(invites).save(captor.capture());
@@ -223,5 +226,80 @@ class InviteServiceLifecycleTest {
 
         invite.revoke();
         assertThat(service.preview("hash")).isEmpty();
+    }
+
+    @Test
+    void recoverTokenReproducesTheSameTokenForAUsableLink() {
+        InviteService.CreatedInvite created = service.create(campaign.getId(), "owner",
+                AccessRole.VIEWER, false, 7);
+        ArgumentCaptor<CampaignInvite> captor = ArgumentCaptor.forClass(CampaignInvite.class);
+        verify(invites).save(captor.capture());
+        CampaignInvite saved = captor.getValue();
+        when(invites.findById(saved.getId())).thenReturn(Optional.of(saved));
+
+        assertThat(service.recoverToken(campaign.getId(), "owner", saved.getId()))
+                .isEqualTo(created.token());
+        verify(access, times(2)).requireOwner(campaign.getId(), "owner");
+    }
+
+    @Test
+    void legacyRandomLinksStayUsableButCannotBeCopied() {
+        CampaignInvite legacy = new CampaignInvite(campaign, "legacy-hash",
+                AccessRole.VIEWER, false, "owner", null);
+        when(invites.findByCampaignIdOrderByCreatedAtDesc(campaign.getId()))
+                .thenReturn(List.of(legacy));
+        when(invites.findById(legacy.getId())).thenReturn(Optional.of(legacy));
+
+        InviteView view = service.list(campaign.getId(), "owner").getFirst();
+        assertThat(view.usable()).isTrue();
+        assertThat(view.copyable()).isFalse();
+        assertThatThrownBy(() -> service.recoverToken(campaign.getId(), "owner",
+                legacy.getId()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Create a new link");
+    }
+
+    @Test
+    void listSeparatesExpiredAndRevokedLinks() {
+        CampaignInvite expired = new CampaignInvite(campaign, "expired-hash",
+                AccessRole.VIEWER, false, "owner", Instant.now().minusSeconds(60));
+        CampaignInvite revoked = new CampaignInvite(campaign, "revoked-hash",
+                AccessRole.VIEWER, false, "owner", null);
+        revoked.revoke();
+        when(invites.findByCampaignIdOrderByCreatedAtDesc(campaign.getId()))
+                .thenReturn(List.of(expired, revoked));
+
+        List<InviteView> views = service.list(campaign.getId(), "owner");
+
+        assertThat(views.get(0).status()).isEqualTo(InviteStatus.EXPIRED);
+        assertThat(views.get(0).copyable()).isFalse();
+        assertThat(views.get(1).status()).isEqualTo(InviteStatus.REVOKED);
+    }
+
+    @Test
+    void recoverTokenRejectsLinksThatAreNoLongerUsable() {
+        CampaignInvite expired = new CampaignInvite(campaign, "expired-hash",
+                AccessRole.VIEWER, false, "owner", Instant.now().minusSeconds(60));
+        when(invites.findById(expired.getId())).thenReturn(Optional.of(expired));
+        assertThatThrownBy(() -> service.recoverToken(campaign.getId(), "owner",
+                expired.getId()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("no longer usable");
+
+        CampaignInvite revoked = new CampaignInvite(campaign, "revoked-hash",
+                AccessRole.VIEWER, false, "owner", null);
+        revoked.revoke();
+        when(invites.findById(revoked.getId())).thenReturn(Optional.of(revoked));
+        assertThatThrownBy(() -> service.recoverToken(campaign.getId(), "owner",
+                revoked.getId()))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("no longer usable");
+    }
+
+    @Test
+    void requiresATokenSecret() {
+        assertThatThrownBy(() -> new InviteService(invites, memberships, access, "  "))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("secret");
     }
 }
