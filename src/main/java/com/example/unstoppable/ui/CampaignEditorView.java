@@ -1,8 +1,10 @@
 package com.example.unstoppable.ui;
 
-import com.example.unstoppable.domain.CampaignStatus;
-import com.example.unstoppable.domain.Difficulty;
 import com.example.unstoppable.domain.AccessRole;
+import com.example.unstoppable.domain.CampaignStatus;
+import com.example.unstoppable.domain.CharacterPreset;
+import com.example.unstoppable.domain.Difficulty;
+import com.example.unstoppable.domain.PlayerMode;
 import com.example.unstoppable.service.CampaignNotFoundException;
 import com.example.unstoppable.service.CampaignService;
 import com.example.unstoppable.service.CampaignSheet;
@@ -28,6 +30,7 @@ import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextArea;
@@ -126,7 +129,8 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
         tabs.setWidthFull();
         tabs.addClassName("editor-tabs");
         tabs.add("Party", partyTab());
-        tabs.add("Players", playersTab());
+        tabs.add(sheet.playerMode() == PlayerMode.SOLO ? "Player" : "Players",
+                playersTab());
         tabs.add("Deck lists", decksTab());
         tabs.add("Floors", floorsTab());
         tabs.add("Achievements", achievementsTab());
@@ -188,14 +192,31 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
         difficulty.setItemLabelGenerator(Difficulty::label);
         difficulty.setValue(sheet.difficulty());
 
-        FormLayout form = new FormLayout(partyName, difficulty);
+        RadioButtonGroup<PlayerMode> playerMode = new RadioButtonGroup<>("Players");
+        playerMode.setItems(PlayerMode.values());
+        playerMode.setItemLabelGenerator(PlayerMode::label);
+        playerMode.setValue(sheet.playerMode());
+
+        FormLayout form = new FormLayout(partyName, difficulty, playerMode);
         form.setResponsiveSteps(new FormLayout.ResponsiveStep("0", 1),
                 new FormLayout.ResponsiveStep("560px", 2));
+        form.setColspan(playerMode, 2);
 
         Button save = new Button("Save party", event -> {
+            PlayerMode selectedMode = playerMode.getValue();
+            if (selectedMode == null) {
+                Ui.error("Choose solo or 2-player co-op");
+                return;
+            }
+            if (sheet.playerMode() == PlayerMode.COOP
+                    && selectedMode == PlayerMode.SOLO) {
+                confirmSoloMode(partyName.getValue(), difficulty.getValue(),
+                        playerMode);
+                return;
+            }
             try {
                 campaignService.updateParty(campaignId, currentUser.id(),
-                        partyName.getValue(), difficulty.getValue());
+                        partyName.getValue(), difficulty.getValue(), selectedMode);
                 Ui.success("Party updated");
                 reload();
             } catch (RuntimeException exception) {
@@ -269,9 +290,42 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
     private Div playerForm(CampaignSheet.PlayerView player) {
         Div card = new Div();
         card.addClassName("form-card");
-        card.add(new H2("Player " + player.seat()));
+        card.add(new H2(playerLabel(player)));
 
         TextField crawler = text("Crawler", player.crawler());
+        String presetHelp = "Fills the crawler name and Character Cards A/B/C. "
+                + "Clearing this selection clears the crawler and character cards.";
+        ComboBox<CharacterPreset> preset = new ComboBox<>("Starting character");
+        preset.setItems(CharacterPreset.values());
+        preset.setItemLabelGenerator(CharacterPreset::label);
+        preset.setPlaceholder("Choose a premade character");
+        preset.setClearButtonVisible(true);
+        preset.setHelperText(presetHelp);
+        preset.setWidthFull();
+        preset.setValue(player.characterPreset());
+        crawler.setReadOnly(player.characterPreset() != null);
+        if (player.characterPreset() != null) {
+            preset.setHelperText("Starts with: "
+                    + String.join(", ", player.characterPreset().startingCards()));
+        }
+        preset.addValueChangeListener(event -> {
+            CharacterPreset chosen = event.getValue();
+            try {
+                if (chosen != null) {
+                    campaignService.applyCharacterPreset(campaignId, currentUser.id(),
+                            player.seat(), chosen);
+                    Ui.success(chosen.label() + " applied to " + playerLabel(player));
+                } else {
+                    campaignService.clearCharacterPreset(campaignId, currentUser.id(),
+                            player.seat());
+                    Ui.success("Character cleared for " + playerLabel(player));
+                }
+                reload();
+            } catch (RuntimeException exception) {
+                Ui.error(exception.getMessage());
+            }
+        });
+
         TextField race = text("Race", player.race());
         TextField crawlerClass = text("Class", player.crawlerClass());
         IntegerField health = number("Starting health", player.startingHealth());
@@ -280,8 +334,8 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
         TextField signature1 = text("Signature card (level 1)", player.signatureLevel1());
         TextField signature2 = text("Signature card (level 2)", player.signatureLevel2());
 
-        FormLayout form = new FormLayout(crawler, race, crawlerClass, health, mana, gold,
-                signature1, signature2);
+        FormLayout form = new FormLayout(preset, crawler, race, crawlerClass, health, mana,
+                gold, signature1, signature2);
         form.setResponsiveSteps(new FormLayout.ResponsiveStep("0", 1),
                 new FormLayout.ResponsiveStep("480px", 2));
 
@@ -291,6 +345,14 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
                         crawler.getValue(), race.getValue(), crawlerClass.getValue(),
                         health.getValue(), mana.getValue(), gold.getValue(),
                         signature1.getValue(), signature2.getValue());
+                CharacterPreset chosen = preset.getValue();
+                if (chosen != null && chosen != player.characterPreset()) {
+                    campaignService.applyCharacterPreset(campaignId, currentUser.id(),
+                            player.seat(), chosen);
+                } else if (chosen == null && player.characterPreset() != null) {
+                    campaignService.clearCharacterPreset(campaignId, currentUser.id(),
+                            player.seat());
+                }
                 Ui.success("Player updated");
                 reload();
             } catch (RuntimeException exception) {
@@ -326,8 +388,9 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
         Div body = new Div();
         body.addClassName("tab-body");
         for (CampaignSheet.PlayerView player : sheet.players()) {
-            body.add(new H2("Player " + player.seat()
-                    + (player.crawler() == null ? "" : " — " + player.crawler())));
+            body.add(new H2(playerLabel(player)
+                    + (player.crawler() == null || player.crawler().isBlank()
+                            ? "" : " — " + player.crawler())));
 
             Grid<CampaignSheet.DeckSlotView> grid = new Grid<>();
             grid.addColumn(CampaignSheet.DeckSlotView::position).setHeader("#")
@@ -554,8 +617,10 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
         body.add(actions);
 
         Grid<CampaignSheet.PurchaseView> grid = new Grid<>();
-        grid.addColumn(p -> "P" + p.seat()).setHeader("Player")
-                .setWidth("80px").setFlexGrow(0);
+        if (sheet.playerMode() != PlayerMode.SOLO) {
+            grid.addColumn(p -> "P" + p.seat()).setHeader("Player")
+                    .setWidth("80px").setFlexGrow(0);
+        }
         grid.addColumn(p -> p.benefit().label()).setHeader("Benefit")
                 .setAutoWidth(true).setFlexGrow(1);
         grid.addColumn(CampaignSheet.PurchaseView::cost).setHeader("Cost")
@@ -594,6 +659,37 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
     }
 
     // ---- helpers ------------------------------------------------------------
+
+    private String playerLabel(CampaignSheet.PlayerView player) {
+        return sheet.playerMode() == PlayerMode.SOLO
+                ? "Player" : "Player " + player.seat();
+    }
+
+    private void confirmSoloMode(String partyName, Difficulty difficulty,
+            RadioButtonGroup<PlayerMode> playerMode) {
+        Dialog dialog = new Dialog();
+        dialog.setHeaderTitle("Switch to solo?");
+        dialog.add(new Paragraph("Player 2's crawler, deck cards, and purchases "
+                + "will be permanently deleted. Player 1 keeps their data."));
+        Button cancel = new Button("Cancel", event -> {
+            playerMode.setValue(sheet.playerMode());
+            dialog.close();
+        });
+        Button change = new Button("Switch to solo", event -> {
+            try {
+                campaignService.updateParty(campaignId, currentUser.id(), partyName,
+                        difficulty, PlayerMode.SOLO);
+                dialog.close();
+                Ui.success("Campaign is now solo");
+                reload();
+            } catch (RuntimeException exception) {
+                Ui.error(exception.getMessage());
+            }
+        });
+        change.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_ERROR);
+        dialog.getFooter().add(cancel, change);
+        dialog.open();
+    }
 
     private void confirm(String title, String message, Runnable action) {
         Dialog dialog = new Dialog();

@@ -32,6 +32,10 @@ public class Campaign {
     @Column(nullable = false, length = 32)
     private CampaignStatus status;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "player_mode", nullable = false, length = 16)
+    private PlayerMode playerMode;
+
     @Version
     @Column(nullable = false)
     private long version;
@@ -47,18 +51,30 @@ public class Campaign {
     }
 
     public Campaign(String ownerSub, String partyName, Difficulty difficulty) {
+        this(ownerSub, partyName, difficulty, PlayerMode.COOP);
+    }
+
+    public Campaign(String ownerSub, String partyName, Difficulty difficulty,
+            PlayerMode playerMode) {
         this.id = UUID.randomUUID();
         this.ownerSub = ownerSub;
         this.partyName = partyName;
         this.difficulty = difficulty;
+        this.playerMode = playerMode;
         this.status = CampaignStatus.ACTIVE;
         this.createdAt = Instant.now();
         this.updatedAt = this.createdAt;
     }
 
     public void updateParty(String partyName, Difficulty difficulty) {
+        updateParty(partyName, difficulty, this.playerMode);
+    }
+
+    public void updateParty(String partyName, Difficulty difficulty,
+            PlayerMode playerMode) {
         this.partyName = partyName;
         this.difficulty = difficulty;
+        this.playerMode = playerMode;
         touch();
     }
 
@@ -94,6 +110,10 @@ public class Campaign {
 
     public CampaignStatus getStatus() {
         return status;
+    }
+
+    public PlayerMode getPlayerMode() {
+        return playerMode;
     }
 
     public long getVersion() {

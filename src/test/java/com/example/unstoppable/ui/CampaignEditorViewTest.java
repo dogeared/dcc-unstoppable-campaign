@@ -1,6 +1,8 @@
 package com.example.unstoppable.ui;
 
 import com.example.unstoppable.domain.AccessRole;
+import com.example.unstoppable.domain.CharacterPreset;
+import com.example.unstoppable.domain.PlayerMode;
 import com.example.unstoppable.service.CampaignNotFoundException;
 import com.example.unstoppable.service.CampaignService;
 import com.example.unstoppable.service.CurrentUser;
@@ -15,6 +17,8 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.H2;
+import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
@@ -36,6 +40,7 @@ import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.lenient;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -151,7 +156,7 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
         test(tabs).select("Party");
         test(button("Save party")).click();
         verify(campaignService).updateParty(eq(UiFixtures.CAMPAIGN_ID), eq("owner"),
-                eq("The Brave"), any());
+                eq("The Brave"), any(), eq(PlayerMode.COOP));
 
         test(find(TabSheet.class).first()).select("Players");
         TextField crawler = find(TextField.class).all().stream()
@@ -171,6 +176,144 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
         test(buttons("Save floor").getFirst()).click();
         verify(campaignService).updateFloor(eq(UiFixtures.CAMPAIGN_ID), eq("owner"),
                 eq(1), eq(30), any());
+    }
+
+    @Test
+    void editorAppliesCharacterPresetFromDropdownImmediately() {
+        openEditor(new CampaignSheetFixture(UiFixtures.richSheet(AccessRole.OWNER)));
+        when(campaignService.load(any(), any()))
+                .thenReturn(UiFixtures.richSheet(AccessRole.OWNER, CharacterPreset.DONUT));
+
+        TabSheet tabs = find(TabSheet.class).first();
+        test(tabs).select("Players");
+        ComboBox<CharacterPreset> preset = find(ComboBox.class).all().stream()
+                .filter(combo -> "Starting character".equals(combo.getLabel()))
+                .findFirst()
+                .map(combo -> (ComboBox<CharacterPreset>) combo)
+                .orElseThrow();
+
+        preset.setValue(CharacterPreset.DONUT);
+
+        verify(campaignService).applyCharacterPreset(eq(UiFixtures.CAMPAIGN_ID),
+                eq("owner"), eq(1), eq(CharacterPreset.DONUT));
+
+        ComboBox<CharacterPreset> reloadedPreset = find(ComboBox.class).all().stream()
+                .filter(combo -> "Starting character".equals(combo.getLabel()))
+                .findFirst()
+                .map(combo -> (ComboBox<CharacterPreset>) combo)
+                .orElseThrow();
+        TextField crawler = find(TextField.class).all().stream()
+                .filter(field -> "Crawler".equals(field.getLabel()))
+                .findFirst().orElseThrow();
+        assertEquals(CharacterPreset.DONUT, reloadedPreset.getValue());
+        assertEquals("Donut", crawler.getValue());
+        assertTrue(crawler.isReadOnly());
+    }
+
+    @Test
+    void editorLoadsStoredCharacterPresetWithReadOnlyCrawler() {
+        openEditor(new CampaignSheetFixture(
+                UiFixtures.richSheet(AccessRole.OWNER, CharacterPreset.DONUT)));
+
+        TabSheet tabs = find(TabSheet.class).first();
+        test(tabs).select("Players");
+        ComboBox<CharacterPreset> preset = find(ComboBox.class).all().stream()
+                .filter(combo -> "Starting character".equals(combo.getLabel()))
+                .findFirst()
+                .map(combo -> (ComboBox<CharacterPreset>) combo)
+                .orElseThrow();
+        TextField crawler = find(TextField.class).all().stream()
+                .filter(field -> "Crawler".equals(field.getLabel()))
+                .findFirst().orElseThrow();
+
+        assertEquals(CharacterPreset.DONUT, preset.getValue());
+        assertEquals("Donut", crawler.getValue());
+        assertTrue(crawler.isReadOnly());
+
+        test(buttons("Save player").getFirst()).click();
+        verify(campaignService, never()).applyCharacterPreset(any(), any(), anyInt(), any());
+    }
+
+    @Test
+    void editorClearingCharacterPresetUnlocksCrawlerAndClearsCards() {
+        openEditor(new CampaignSheetFixture(
+                UiFixtures.richSheet(AccessRole.OWNER, CharacterPreset.CARL)));
+        when(campaignService.load(any(), any()))
+                .thenReturn(UiFixtures.emptySheet(AccessRole.OWNER));
+
+        TabSheet tabs = find(TabSheet.class).first();
+        test(tabs).select("Players");
+        ComboBox<CharacterPreset> preset = find(ComboBox.class).all().stream()
+                .filter(combo -> "Starting character".equals(combo.getLabel()))
+                .findFirst()
+                .map(combo -> (ComboBox<CharacterPreset>) combo)
+                .orElseThrow();
+
+        preset.setValue(null);
+
+        verify(campaignService).clearCharacterPreset(eq(UiFixtures.CAMPAIGN_ID),
+                eq("owner"), eq(1));
+
+        ComboBox<CharacterPreset> reloadedPreset = find(ComboBox.class).all().stream()
+                .filter(combo -> "Starting character".equals(combo.getLabel()))
+                .findFirst()
+                .map(combo -> (ComboBox<CharacterPreset>) combo)
+                .orElseThrow();
+        TextField crawler = find(TextField.class).all().stream()
+                .filter(field -> "Crawler".equals(field.getLabel()))
+                .findFirst().orElseThrow();
+        assertEquals(null, reloadedPreset.getValue());
+        assertEquals("", crawler.getValue());
+        assertFalse(crawler.isReadOnly());
+    }
+
+    @Test
+    void soloEditorUsesPlayerTabLabel() {
+        openEditor(new CampaignSheetFixture(UiFixtures.soloSheet(AccessRole.OWNER)));
+
+        TabSheet tabs = find(TabSheet.class).first();
+        assertEquals("Player", tabs.getTabAt(1).getLabel());
+        assertTrue(find(H2.class).all().stream()
+                .noneMatch(heading -> "Player 2".equals(heading.getText())));
+
+        test(tabs).select("Deck lists");
+        assertTrue(find(H2.class).all().stream()
+                .anyMatch(heading -> "Player — Carl".equals(heading.getText())));
+
+        test(find(TabSheet.class).first()).select("Purchases");
+        Grid purchases = find(Grid.class).all().stream()
+                .filter(grid -> grid.getColumns().stream()
+                        .anyMatch(column -> "Benefit".equals(
+                                ((Grid.Column<?>) column).getHeaderText())))
+                .findFirst().orElseThrow();
+        assertTrue(purchases.getColumns().stream()
+                .noneMatch(column -> "Player".equals(
+                        ((Grid.Column<?>) column).getHeaderText())));
+    }
+
+    @Test
+    void switchingCoopToSoloWarnsBeforeDeletingPlayerTwo() {
+        openEditor(new CampaignSheetFixture(UiFixtures.richSheet(AccessRole.OWNER)));
+
+        TabSheet tabs = find(TabSheet.class).first();
+        test(tabs).select("Party");
+        @SuppressWarnings("unchecked")
+        RadioButtonGroup<PlayerMode> playerMode =
+                (RadioButtonGroup<PlayerMode>) find(RadioButtonGroup.class).first();
+        playerMode.setValue(PlayerMode.SOLO);
+        test(button("Save party")).click();
+
+        verify(campaignService, never()).updateParty(any(), any(), any(), any(), any());
+        Dialog dialog = find(Dialog.class).all().stream()
+                .filter(open -> "Switch to solo?".equals(open.getHeaderTitle()))
+                .findFirst().orElseThrow();
+        Button switchToSolo = find(Button.class, dialog).all().stream()
+                .filter(candidate -> "Switch to solo".equals(candidate.getText()))
+                .findFirst().orElseThrow();
+        test(switchToSolo).click();
+
+        verify(campaignService).updateParty(eq(UiFixtures.CAMPAIGN_ID), eq("owner"),
+                eq("The Brave"), any(), eq(PlayerMode.SOLO));
     }
 
     @Test

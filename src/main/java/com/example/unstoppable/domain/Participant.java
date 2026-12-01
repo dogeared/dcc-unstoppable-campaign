@@ -2,6 +2,8 @@ package com.example.unstoppable.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
@@ -50,6 +52,10 @@ public class Participant {
     @Column(name = "signature_level2", length = 120)
     private String signatureLevel2;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "character_preset", length = 32)
+    private CharacterPreset characterPreset;
+
     protected Participant() {
         // for JPA
     }
@@ -58,6 +64,14 @@ public class Participant {
         this.id = UUID.randomUUID();
         this.campaign = campaign;
         this.seat = seat;
+    }
+
+    public void updateCrawler(String crawler) {
+        this.crawler = crawler;
+    }
+
+    public void updateCharacterPreset(CharacterPreset characterPreset) {
+        this.characterPreset = characterPreset;
     }
 
     public void update(String crawler, String race, String crawlerClass,
@@ -115,5 +129,9 @@ public class Participant {
 
     public String getSignatureLevel2() {
         return signatureLevel2;
+    }
+
+    public CharacterPreset getCharacterPreset() {
+        return characterPreset;
     }
 }

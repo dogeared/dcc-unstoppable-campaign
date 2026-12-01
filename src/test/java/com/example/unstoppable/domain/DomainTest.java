@@ -4,6 +4,7 @@ import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -239,6 +240,19 @@ class DomainTest {
         assertTrue(AccessRole.OWNER.canEdit());
         assertTrue(AccessRole.EDITOR.canEdit());
         assertFalse(AccessRole.VIEWER.canEdit());
+
+        assertEquals("Solo", PlayerMode.SOLO.label());
+        assertEquals(1, PlayerMode.SOLO.seats());
+        assertEquals("2-player co-op", PlayerMode.COOP.label());
+        assertEquals(2, PlayerMode.COOP.seats());
+        for (CharacterPreset preset : CharacterPreset.values()) {
+            assertEquals(3, preset.startingCards().size(),
+                    preset + " should seed three character cards");
+            assertTrue(preset.startingCards().stream().noneMatch(String::isBlank));
+        }
+        assertEquals("Carl", CharacterPreset.CARL.label());
+        assertEquals(List.of("Protective Shell", "Smush", "Goddamnit, Donut!"),
+                CharacterPreset.CARL.startingCards());
     }
 
     @Test

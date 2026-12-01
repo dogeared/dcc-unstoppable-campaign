@@ -1,6 +1,7 @@
 package com.example.unstoppable.ui;
 
 import com.example.unstoppable.domain.Difficulty;
+import com.example.unstoppable.domain.PlayerMode;
 import com.example.unstoppable.service.CampaignService;
 import com.example.unstoppable.service.CurrentUser;
 import com.vaadin.flow.component.UI;
@@ -13,6 +14,7 @@ import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.PageTitle;
@@ -62,9 +64,16 @@ public class NewCampaignView extends VerticalLayout {
         difficulty.setItemLabelGenerator(Difficulty::label);
         difficulty.setValue(Difficulty.NORMAL);
 
-        FormLayout form = new FormLayout(partyName, difficulty);
+        RadioButtonGroup<PlayerMode> playerMode = new RadioButtonGroup<>("Players");
+        playerMode.setItems(PlayerMode.values());
+        playerMode.setItemLabelGenerator(PlayerMode::label);
+        playerMode.setValue(PlayerMode.SOLO);
+        playerMode.setHelperText("Solo campaigns hide Player 2 on the sheet and deck lists.");
+
+        FormLayout form = new FormLayout(partyName, difficulty, playerMode);
         form.setResponsiveSteps(new FormLayout.ResponsiveStep("0", 1),
                 new FormLayout.ResponsiveStep("620px", 2));
+        form.setColspan(playerMode, 2);
 
         Button create = new Button("Create campaign");
         create.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
@@ -74,7 +83,7 @@ public class NewCampaignView extends VerticalLayout {
         create.addClickListener(event -> {
             try {
                 var id = campaignService.create(currentUser.id(), partyName.getValue(),
-                        difficulty.getValue());
+                        difficulty.getValue(), playerMode.getValue());
                 UI.getCurrent().navigate("campaigns/" + id + "/edit");
             } catch (RuntimeException exception) {
                 Ui.error(exception.getMessage());

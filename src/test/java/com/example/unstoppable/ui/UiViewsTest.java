@@ -2,6 +2,8 @@ package com.example.unstoppable.ui;
 
 import com.example.unstoppable.domain.AccessRole;
 import com.example.unstoppable.domain.CampaignStatus;
+import com.example.unstoppable.domain.Difficulty;
+import com.example.unstoppable.domain.PlayerMode;
 import com.example.unstoppable.service.CampaignNotFoundException;
 import com.example.unstoppable.service.CampaignService;
 import com.example.unstoppable.service.CampaignSummary;
@@ -17,6 +19,7 @@ import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.NativeButton;
+import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.spring.security.AuthenticationContext;
 import org.junit.jupiter.api.BeforeEach;
@@ -29,6 +32,7 @@ import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -85,7 +89,8 @@ class UiViewsTest extends SpringBrowserlessTest {
         when(campaignService.listFor("owner")).thenReturn(List.of(
                 UiFixtures.summary(AccessRole.OWNER, CampaignStatus.COMPLETED),
                 UiFixtures.summary(AccessRole.EDITOR, CampaignStatus.ACTIVE),
-                UiFixtures.summary(AccessRole.VIEWER, CampaignStatus.ACTIVE)));
+                UiFixtures.summary(AccessRole.VIEWER, CampaignStatus.ACTIVE,
+                        PlayerMode.SOLO)));
 
         navigate(CampaignListView.class);
 
@@ -100,7 +105,9 @@ class UiViewsTest extends SpringBrowserlessTest {
         assertTrue(find(com.vaadin.flow.component.html.Span.class).all().stream()
                 .anyMatch(span -> "Viewer".equals(span.getText())));
         assertTrue(find(com.vaadin.flow.component.html.Span.class).all().stream()
-                .anyMatch(span -> "Normal · complete".equals(span.getText())));
+                .anyMatch(span -> "2-player co-op · Normal · complete".equals(span.getText())));
+        assertTrue(find(com.vaadin.flow.component.html.Span.class).all().stream()
+                .anyMatch(span -> "Solo · Normal".equals(span.getText())));
     }
 
     @Test
@@ -162,21 +169,26 @@ class UiViewsTest extends SpringBrowserlessTest {
         assertEquals("Start a campaign", find(H1.class).first().getText());
         TextField partyName = find(TextField.class).first();
         partyName.setValue("The Party");
+        @SuppressWarnings("unchecked")
+        RadioButtonGroup<PlayerMode> playerMode =
+                (RadioButtonGroup<PlayerMode>) find(RadioButtonGroup.class).first();
+        assertEquals(PlayerMode.SOLO, playerMode.getValue());
+        playerMode.setValue(PlayerMode.COOP);
         Button create = find(Button.class).first();
         assertTrue(create.isEnabled());
 
         UUID id = UUID.randomUUID();
         when(campaignService.create("owner", "The Party",
-                com.example.unstoppable.domain.Difficulty.NORMAL)).thenReturn(id);
+                Difficulty.NORMAL, PlayerMode.COOP)).thenReturn(id);
         test(create).click();
 
         verify(campaignService).create("owner", "The Party",
-                com.example.unstoppable.domain.Difficulty.NORMAL);
+                Difficulty.NORMAL, PlayerMode.COOP);
     }
 
     @Test
     void newCampaignShowsErrorWhenCreateFails() {
-        when(campaignService.create(any(), any(), any()))
+        when(campaignService.create(any(), any(), any(), any()))
                 .thenThrow(new IllegalArgumentException("Party name is required"));
 
         navigate(NewCampaignView.class);
@@ -337,6 +349,30 @@ class UiViewsTest extends SpringBrowserlessTest {
 
         assertTrue(find(com.vaadin.flow.component.html.Span.class).all().stream()
                 .anyMatch(span -> "Complete".equals(span.getText())));
+    }
+
+    @Test
+    void sheetViewRendersSoloPlayerWithFullWidthPanel() {
+        when(campaignService.load(any(), any()))
+                .thenReturn(UiFixtures.soloSheet(AccessRole.VIEWER));
+
+        navigate(CampaignSheetView.class,
+                Map.of("campaignId", UiFixtures.CAMPAIGN_ID.toString()));
+
+        assertTrue(find(com.vaadin.flow.component.html.Span.class).all().stream()
+                .anyMatch(span -> "Player — Carl".equals(span.getText())));
+        assertTrue(find(com.vaadin.flow.component.html.Span.class).all().stream()
+                .noneMatch(span -> "Player 1".equals(span.getText())));
+        assertTrue(find(com.vaadin.flow.component.html.Div.class).all().stream()
+                .anyMatch(div -> div.getClassNames().contains("player-grid-solo")));
+
+        com.vaadin.flow.component.html.Div purchaseHead =
+                find(com.vaadin.flow.component.html.Div.class).all().stream()
+                        .filter(div -> div.getClassNames().contains("data-head"))
+                        .findFirst().orElseThrow();
+        assertFalse(purchaseHead.getText().contains("Player"));
+        assertTrue(find(com.vaadin.flow.component.html.Span.class).all().stream()
+                .noneMatch(span -> span.getText().startsWith("P1 ·")));
     }
 
     @Test

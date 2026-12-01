@@ -31,6 +31,7 @@ public class PurchaseDialog extends Dialog {
         player.setItemLabelGenerator(p -> "Player " + p.seat()
                 + (p.crawler() == null || p.crawler().isBlank() ? "" : " — " + p.crawler()));
         player.setValue(players.getFirst());
+        player.setVisible(players.size() > 1);
 
         ComboBox<Benefit> benefit = new ComboBox<>("Benefit");
         benefit.setItems(Benefit.values());

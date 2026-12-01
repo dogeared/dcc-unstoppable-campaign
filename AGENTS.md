@@ -92,8 +92,9 @@ finalScore  = Σ floorScore − 3 × defeats + difficultyBonus
 
 - Deleting a purchase does not clear deck flags it previously set.
 - Deleting an achievement or attempt updates totals only on the next read.
-- `CampaignService.create` seeds two players, 14 deck slots each, and nine
-  floors. Single-player campaigns use seat 1 and leave seat 2 blank.
+- `CampaignService.create` seeds one player for solo campaigns and two players
+  for co-op campaigns, with 14 deck slots each and nine floors. Single-player
+  campaigns use seat 1 only.
 - Global achievement-name autocomplete is per campaign on purpose; do not leak
   names across campaigns.
 

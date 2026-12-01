@@ -6,11 +6,13 @@ import com.example.unstoppable.domain.Benefit;
 import com.example.unstoppable.domain.Campaign;
 import com.example.unstoppable.domain.CampaignMembership;
 import com.example.unstoppable.domain.CampaignStatus;
+import com.example.unstoppable.domain.CharacterPreset;
 import com.example.unstoppable.domain.DeckEntry;
 import com.example.unstoppable.domain.Difficulty;
 import com.example.unstoppable.domain.FloorAttempt;
 import com.example.unstoppable.domain.FloorProgress;
 import com.example.unstoppable.domain.Participant;
+import com.example.unstoppable.domain.PlayerMode;
 import com.example.unstoppable.domain.Purchase;
 import com.example.unstoppable.repository.AchievementRepository;
 import com.example.unstoppable.repository.CampaignMembershipRepository;
@@ -114,8 +116,22 @@ class CampaignServiceTest {
         verify(campaigns).save(campaignCaptor.capture());
         assertEquals("Party", campaignCaptor.getValue().getPartyName());
         assertEquals(Difficulty.HARD, campaignCaptor.getValue().getDifficulty());
+        assertEquals(PlayerMode.COOP, campaignCaptor.getValue().getPlayerMode());
         verify(participants, times(2)).save(any(Participant.class));
         verify(deckEntries, times(28)).save(any(DeckEntry.class));
+        verify(floorProgress, times(CampaignService.FLOOR_COUNT)).save(any(FloorProgress.class));
+    }
+
+    @Test
+    void createSoloSeedsOnlyTheFirstPlayer() {
+        UUID id = service.create("owner", "Solo Party", Difficulty.NORMAL, PlayerMode.SOLO);
+
+        assertNotNull(id);
+        ArgumentCaptor<Campaign> campaignCaptor = ArgumentCaptor.forClass(Campaign.class);
+        verify(campaigns).save(campaignCaptor.capture());
+        assertEquals(PlayerMode.SOLO, campaignCaptor.getValue().getPlayerMode());
+        verify(participants, times(1)).save(any(Participant.class));
+        verify(deckEntries, times(14)).save(any(DeckEntry.class));
         verify(floorProgress, times(CampaignService.FLOOR_COUNT)).save(any(FloorProgress.class));
     }
 
@@ -131,6 +147,32 @@ class CampaignServiceTest {
         service.updateParty(campaign.getId(), "owner", " New ", Difficulty.EXPERT);
         assertEquals("New", campaign.getPartyName());
         assertEquals(Difficulty.EXPERT, campaign.getDifficulty());
+    }
+
+    @Test
+    void updatePartyToSoloDeletesSecondPlayer() {
+        when(participants.findByCampaignIdAndSeat(campaign.getId(), 2))
+                .thenReturn(Optional.of(p2));
+
+        service.updateParty(campaign.getId(), "owner", "Solo now", Difficulty.HARD,
+                PlayerMode.SOLO);
+
+        assertEquals(PlayerMode.SOLO, campaign.getPlayerMode());
+        verify(participants).delete(p2);
+    }
+
+    @Test
+    void updatePartyToCoopSeedsSecondPlayer() {
+        campaign.updateParty("Party", Difficulty.NORMAL, PlayerMode.SOLO);
+        when(participants.findByCampaignIdAndSeat(campaign.getId(), 2))
+                .thenReturn(Optional.empty());
+
+        service.updateParty(campaign.getId(), "owner", "Back to co-op", Difficulty.HARD,
+                PlayerMode.COOP);
+
+        assertEquals(PlayerMode.COOP, campaign.getPlayerMode());
+        verify(participants).save(any(Participant.class));
+        verify(deckEntries, times(14)).save(any(DeckEntry.class));
     }
 
     @Test
@@ -374,6 +416,57 @@ class CampaignServiceTest {
                 campaign.getId(), "owner", 2, "Carl", "Human", "Crawler", 0, 0, -1, null, null));
         assertThrows(IllegalArgumentException.class, () -> service.updatePlayer(
                 campaign.getId(), "owner", 9, "Carl", "Human", "Crawler", 0, 0, 0, null, null));
+    }
+
+    @Test
+    void applyCharacterPresetFillsCrawlerAndCharacterCards() {
+        when(participants.findByCampaignIdAndSeat(campaign.getId(), 1))
+                .thenReturn(Optional.of(p1));
+        DeckEntry strike = new DeckEntry(p1, 1, "Strike");
+        DeckEntry cardA = new DeckEntry(p1, 9, "Character Card A");
+        DeckEntry cardB = new DeckEntry(p1, 10, "Character Card B");
+        DeckEntry cardC = new DeckEntry(p1, 11, "Character Card C");
+        when(deckEntries.findByParticipantIdOrderByPosition(p1.getId()))
+                .thenReturn(List.of(strike, cardA, cardB, cardC));
+
+        service.applyCharacterPreset(campaign.getId(), "owner", 1, CharacterPreset.CARL);
+
+        assertEquals("Carl", p1.getCrawler());
+        assertEquals(CharacterPreset.CARL, p1.getCharacterPreset());
+        assertEquals("Protective Shell", cardA.getCardName());
+        assertEquals("Smush", cardB.getCardName());
+        assertEquals("Goddamnit, Donut!", cardC.getCardName());
+        assertEquals("Strike", strike.getCardName());
+    }
+
+    @Test
+    void clearCharacterPresetUnlocksCrawlerAndClearsCharacterCards() {
+        when(participants.findByCampaignIdAndSeat(campaign.getId(), 1))
+                .thenReturn(Optional.of(p1));
+        DeckEntry cardA = new DeckEntry(p1, 9, "Character Card A");
+        DeckEntry cardB = new DeckEntry(p1, 10, "Character Card B");
+        DeckEntry cardC = new DeckEntry(p1, 11, "Character Card C");
+        cardA.renameCard("Protective Shell");
+        cardB.renameCard("Smush");
+        cardC.renameCard("Goddamnit, Donut!");
+        p1.updateCrawler("Carl");
+        p1.updateCharacterPreset(CharacterPreset.CARL);
+        when(deckEntries.findByParticipantIdOrderByPosition(p1.getId()))
+                .thenReturn(List.of(cardA, cardB, cardC));
+
+        service.clearCharacterPreset(campaign.getId(), "owner", 1);
+
+        assertEquals(null, p1.getCrawler());
+        assertEquals(null, p1.getCharacterPreset());
+        assertEquals("Character Card A", cardA.getCardName());
+        assertEquals("Character Card B", cardB.getCardName());
+        assertEquals("Character Card C", cardC.getCardName());
+    }
+
+    @Test
+    void applyCharacterPresetRejectsMissingPreset() {
+        assertThrows(IllegalArgumentException.class, () -> service.applyCharacterPreset(
+                campaign.getId(), "owner", 1, null));
     }
 
     @Test

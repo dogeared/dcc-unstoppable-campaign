@@ -3,7 +3,9 @@ package com.example.unstoppable.service;
 import com.example.unstoppable.domain.AccessRole;
 import com.example.unstoppable.domain.Benefit;
 import com.example.unstoppable.domain.CampaignStatus;
+import com.example.unstoppable.domain.CharacterPreset;
 import com.example.unstoppable.domain.Difficulty;
+import com.example.unstoppable.domain.PlayerMode;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -18,6 +20,7 @@ public record CampaignSheet(
         UUID id,
         String partyName,
         Difficulty difficulty,
+        PlayerMode playerMode,
         CampaignStatus status,
         AccessRole role,
         List<PlayerView> players,
@@ -40,6 +43,7 @@ public record CampaignSheet(
             int startingGold,
             String signatureLevel1,
             String signatureLevel2,
+            CharacterPreset characterPreset,
             List<DeckSlotView> deck) {
     }
 

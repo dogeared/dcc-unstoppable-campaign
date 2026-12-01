@@ -86,7 +86,8 @@ public class CampaignListView extends VerticalLayout {
         Div names = new Div();
         Span party = new Span(campaign.partyName());
         party.addClassName("campaign-party");
-        Span meta = new Span(campaign.difficulty().label()
+        Span meta = new Span(campaign.playerMode().label() + " · "
+                + campaign.difficulty().label()
                 + (campaign.status() == CampaignStatus.COMPLETED ? " · complete" : ""));
         meta.addClassName("campaign-meta");
         names.add(party, meta);
