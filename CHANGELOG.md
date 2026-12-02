@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-02
+
+### Fixed
+
+- The achievement name field accepts freeform typing on mobile again. The
+  1.0.2 keyboard handling forced ComboBox inputs into `inputmode="none"` and
+  only re-enabled typing after a second tap, which left the keyboard closed on
+  some devices. The script no longer changes the input mode of any ComboBox, so
+  every freeform field that also offers dropdown choices keeps its normal
+  keyboard behaviour.
+
 ## [1.1.0] - 2026-12-01
 
 ### Added
