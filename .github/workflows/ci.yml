@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  schedule:
+    # Weekly, to catch newly disclosed vulnerabilities in unchanged dependencies
+    - cron: '0 6 * * 1'
   workflow_dispatch:
 
 permissions:
@@ -12,6 +15,11 @@ permissions:
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  # Keep in sync with .githooks/pre-commit
+  SNYK_SEVERITY_THRESHOLD: high
+  SNYK_CLI_VERSION: 1.1308.3
 
 jobs:
   test:
@@ -78,11 +86,60 @@ jobs:
           echo "::error::Build or tests failed"
           exit 1
 
+  # Security gate between the tests and publishing: a failing scan stops the
+  # image from shipping. Re-export the version so downstream jobs can read it
+  # through their own `needs` entry.
+  snyk:
+    name: Snyk scans
+    needs: test
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ needs.test.outputs.version }}
+    env:
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Snyk resolves the Maven dependency tree, which needs a JDK
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+
+      - name: Install Snyk CLI
+        run: npm install --global "snyk@${SNYK_CLI_VERSION}"
+
+      - name: Check for SNYK_TOKEN
+        run: |
+          if [ -z "$SNYK_TOKEN" ]; then
+            echo "::error::The SNYK_TOKEN repository secret is not set"
+            exit 1
+          fi
+
+      - name: Snyk Open Source (Maven dependencies)
+        run: snyk test --file=pom.xml --severity-threshold="$SNYK_SEVERITY_THRESHOLD"
+
+      # Frontend packages are locked by npm, so scan that lockfile too.
+      # Runs even if the Maven scan failed, so both results are reported.
+      - name: Snyk Open Source (npm dependencies)
+        if: ${{ !cancelled() }}
+        run: snyk test --file=package-lock.json --severity-threshold="$SNYK_SEVERITY_THRESHOLD"
+
+      # Runs even if a dependency scan failed, so all results are reported
+      - name: Snyk Code (static analysis)
+        if: ${{ !cancelled() }}
+        run: snyk code test --severity-threshold="$SNYK_SEVERITY_THRESHOLD"
+
   # Badge JSON lives on the `badges` branch so badge updates never add commits to main.
-  # Runs after failures too, so the tests badge shows them.
+  # Runs after snyk failures too, so the tests badge shows them.
   publish-badges:
     name: Publish badges
-    needs: test
+    needs: snyk
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
@@ -120,7 +177,7 @@ jobs:
   # Keeps git tags in step with the pom: the first green build of a new version tags it
   tag-version:
     name: Tag version
-    needs: test
+    needs: snyk
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
@@ -130,7 +187,7 @@ jobs:
 
       - name: Create tag for the pom version if missing
         env:
-          VERSION: ${{ needs.test.outputs.version }}
+          VERSION: ${{ needs.snyk.outputs.version }}
         run: |
           if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null; then
             echo "Tag $VERSION already exists"
@@ -143,8 +200,8 @@ jobs:
   publish:
     name: Publish image
     runs-on: ubuntu-latest
-    needs: test
-    if: github.ref == 'refs/heads/main'
+    needs: snyk
+    if: github.event_name != 'schedule' && github.ref == 'refs/heads/main'
     permissions:
       contents: read
       packages: write
@@ -185,7 +242,7 @@ jobs:
       group: nas-deploy-dcc-unstoppable-campaign
       cancel-in-progress: false
     needs: publish
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name != 'schedule' && github.ref == 'refs/heads/main'
     steps:
       - name: Ask the NAS to deploy
         env:
