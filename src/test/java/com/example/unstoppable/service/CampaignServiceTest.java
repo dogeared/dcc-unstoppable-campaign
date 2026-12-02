@@ -698,14 +698,6 @@ class CampaignServiceTest {
                 campaign.getId(), "owner", UUID.randomUUID()));
     }
 
-    @Test
-    void achievementNamesRequiresReadAccess() {
-        when(achievements.findDistinctNamesForCampaign(campaign.getId()))
-                .thenReturn(List.of("A", "B"));
-        assertEquals(List.of("A", "B"),
-                service.achievementNames(campaign.getId(), "owner"));
-    }
-
     // ---- purchases ----------------------------------------------------------
 
     @Test

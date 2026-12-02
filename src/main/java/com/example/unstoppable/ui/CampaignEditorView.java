@@ -550,7 +550,6 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
         actions.addClassName("form-actions");
         Button add = new Button("Add achievement", event -> new AchievementDialog(
                 campaignService, campaignId, currentUser.id(),
-                campaignService.achievementNames(campaignId, currentUser.id()),
                 null, this::reload).open());
         add.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         actions.add(add);
@@ -570,7 +569,6 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
             buttons.addClassName("row-actions");
             Button edit = new Button("Edit", event -> new AchievementDialog(
                     campaignService, campaignId, currentUser.id(),
-                    campaignService.achievementNames(campaignId, currentUser.id()),
                     achievement, this::reload).open());
             edit.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
             Button delete = new Button("Delete", event -> confirm(

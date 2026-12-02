@@ -5,23 +5,21 @@ import com.example.unstoppable.service.CampaignSheet;
 import com.example.unstoppable.ui.Ui;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.textfield.IntegerField;
+import com.vaadin.flow.component.textfield.TextField;
 
 import java.time.LocalDate;
-import java.util.List;
 import java.util.UUID;
 import java.util.stream.IntStream;
 
 public class AchievementDialog extends Dialog {
 
     public AchievementDialog(CampaignService service, UUID campaignId, String subject,
-            List<String> knownNames, CampaignSheet.AchievementView existing,
-            Runnable onSaved) {
+            CampaignSheet.AchievementView existing, Runnable onSaved) {
         boolean edit = existing != null;
         setHeaderTitle(edit ? "Edit achievement" : "Add achievement");
         setWidth("min(520px, 94vw)");
@@ -31,12 +29,9 @@ public class AchievementDialog extends Dialog {
         floor.setItemLabelGenerator(value -> "Floor " + value);
         floor.setValue(edit ? existing.floorNumber() : 1);
 
-        ComboBox<String> name = new ComboBox<>("Achievement");
-        name.setItems(knownNames);
-        name.setAllowCustomValue(true);
-        name.addCustomValueSetListener(event -> name.setValue(event.getDetail()));
+        TextField name = new TextField("Achievement");
         name.setValue(edit ? existing.name() : "");
-        name.setHelperText("Pick a past achievement or type a new one.");
+        name.setHelperText("Each achievement can only be completed once per campaign.");
         name.setWidthFull();
 
         IntegerField xp = new IntegerField("XP");
