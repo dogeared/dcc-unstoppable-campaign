@@ -358,7 +358,7 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
         assertTrue(url.getValue().endsWith("/join/token-1"));
 
         Button copy = find(Button.class, link).all().stream()
-                .filter(button -> "Copy".equals(button.getText()))
+                .filter(button -> "Copy link".equals(button.getText()))
                 .findFirst().orElseThrow();
         test(copy).click();
         Button close = find(Button.class, link).all().stream()
@@ -491,7 +491,7 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
         Grid invites = gridWithHeader("Role");
         Component actions = test(invites).renderCellComponent(0, 5);
         Button copy = find(Button.class, actions).all().stream()
-                .filter(button -> "Copy".equals(button.getText()))
+                .filter(button -> "Copy link".equals(button.getText()))
                 .findFirst().orElseThrow();
         assertTrue(copy.isEnabled());
         test(copy).click();
@@ -514,9 +514,66 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
         Grid invites = gridWithHeader("Role");
         Component actions = test(invites).renderCellComponent(0, 5);
         Button copy = find(Button.class, actions).all().stream()
-                .filter(button -> "Copy".equals(button.getText()))
+                .filter(button -> "Copy link".equals(button.getText()))
                 .findFirst().orElseThrow();
         assertFalse(copy.isEnabled());
+    }
+
+    @Test
+    void shareGridOffersCopyImageForPublicLinks() {
+        InviteView invite = UiFixtures.publicInvite(true);
+        when(inviteService.list(any(), any())).thenReturn(List.of(invite));
+        openEditor(new CampaignSheetFixture(UiFixtures.richSheet(AccessRole.OWNER)));
+
+        test(find(TabSheet.class).first()).select("Share");
+        Grid invites = gridWithHeader("Role");
+        Component actions = test(invites).renderCellComponent(0, 5);
+
+        List<String> labels = find(Button.class, actions).all().stream()
+                .map(Button::getText).toList();
+        assertTrue(labels.contains("Copy link"), "Expected a Copy link action, got " + labels);
+        assertTrue(labels.contains("Copy image"), "Expected a Copy image action, got " + labels);
+    }
+
+    @Test
+    void shareGridHidesCopyImageForPrivateLinks() {
+        InviteView invite = UiFixtures.invite(true);
+        when(inviteService.list(any(), any())).thenReturn(List.of(invite));
+        openEditor(new CampaignSheetFixture(UiFixtures.richSheet(AccessRole.OWNER)));
+
+        test(find(TabSheet.class).first()).select("Share");
+        Grid invites = gridWithHeader("Role");
+        Component actions = test(invites).renderCellComponent(0, 5);
+
+        assertTrue(find(Button.class, actions).all().stream()
+                .noneMatch(button -> "Copy image".equals(button.getText())));
+    }
+
+    @Test
+    void editorShowsThePreviewImageUrlForANewPublicLink() {
+        when(inviteService.create(any(), any(), any(), anyBoolean(), anyInt()))
+                .thenReturn(new InviteService.CreatedInvite("public-token",
+                        UiFixtures.publicInvite(true)));
+
+        openEditor(new CampaignSheetFixture(UiFixtures.richSheet(AccessRole.OWNER)));
+        test(find(TabSheet.class).first()).select("Share");
+        Checkbox publicLink = find(Checkbox.class).all().stream()
+                .filter(box -> "Public link".equals(box.getLabel()))
+                .findFirst().orElseThrow();
+        publicLink.setValue(true);
+        test(button("Create invite link")).click();
+
+        Dialog link = find(Dialog.class).all().stream()
+                .filter(dialog -> "Invite link ready".equals(dialog.getHeaderTitle()))
+                .findFirst().orElseThrow();
+        List<TextField> fields = find(TextField.class, link).all();
+
+        assertEquals(2, fields.size(), "Expected link and image URL fields");
+        assertTrue(fields.get(0).getValue().endsWith("/join/public-token"));
+        assertTrue(fields.get(1).getValue().endsWith("/join/public-token/preview.png"),
+                "Preview URL was " + fields.get(1).getValue());
+        assertTrue(find(Button.class, link).all().stream()
+                .anyMatch(button -> "Copy image".equals(button.getText())));
     }
 
     @Test

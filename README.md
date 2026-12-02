@@ -161,7 +161,7 @@ mvn -Pproduction package
 ```
 
 The production profile builds the Vaadin frontend bundle. The resulting jar is
-`target/unstoppable-1.2.0.jar`.
+`target/unstoppable-1.2.1.jar`.
 
 The Docker image is a two-stage build (Maven build, then Temurin 21 JRE):
 

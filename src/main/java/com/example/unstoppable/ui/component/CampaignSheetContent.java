@@ -73,15 +73,15 @@ public class CampaignSheetContent extends Div {
             Anchor back = new Anchor("campaigns", "All campaigns");
             back.addClassName("btn-ghost");
             actions.add(back);
-            if (sheet.role() == AccessRole.OWNER) {
-                Button share = new Button("Share", event -> openShareDialog());
-                share.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-                actions.add(share);
-            }
             if (sheet.canEdit()) {
                 Anchor edit = new Anchor("campaigns/" + sheet.id() + "/edit", "Edit sheet");
                 edit.addClassName(sheet.role() == AccessRole.OWNER ? "btn-ghost" : "btn-primary");
                 actions.add(edit);
+            }
+            if (sheet.role() == AccessRole.OWNER) {
+                Button share = new Button("Share", event -> openShareDialog());
+                share.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+                actions.add(share);
             }
             head.add(actions);
         }
