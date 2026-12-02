@@ -136,10 +136,12 @@ jobs:
         run: snyk code test --severity-threshold="$SNYK_SEVERITY_THRESHOLD"
 
   # Badge JSON lives on the `badges` branch so badge updates never add commits to main.
-  # Runs after snyk failures too, so the tests badge shows them.
+  # Runs when tests or Snyk fail too, so the badges show red. `needs` lists both jobs
+  # and `!cancelled()` skips the implicit success() check, so a failed or skipped
+  # dependency still publishes the badges.
   publish-badges:
     name: Publish badges
-    needs: snyk
+    needs: [test, snyk]
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
@@ -151,6 +153,20 @@ jobs:
         with:
           name: badges
           path: new-badges
+
+      # The test badges only know about tests. Encode the Snyk outcome separately so a
+      # security failure is visible even though the tests stayed green.
+      - name: Record the Snyk badge
+        env:
+          SNYK_RESULT: ${{ needs.snyk.result }}
+        run: |
+          case "$SNYK_RESULT" in
+            success) message="passed"; color="brightgreen" ;;
+            failure) message="failed"; color="red" ;;
+            *) message="not run"; color="lightgrey" ;;
+          esac
+          printf '{"schemaVersion":1,"label":"snyk","message":"%s","color":"%s"}' \
+            "$message" "$color" > new-badges/security.json
 
       - name: Push to the badges branch
         env:
@@ -174,10 +190,12 @@ jobs:
             git push --quiet origin badges
           fi
 
-  # Keeps git tags in step with the pom: the first green build of a new version tags it
+  # Keeps git tags in step with the pom: the first build where both tests and Snyk
+  # are green tags the version. The default success() check requires every job in
+  # `needs` to have succeeded.
   tag-version:
     name: Tag version
-    needs: snyk
+    needs: [test, snyk]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:

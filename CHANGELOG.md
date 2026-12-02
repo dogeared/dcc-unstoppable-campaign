@@ -11,10 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Merged the separate `Snyk` workflow into the `CI` workflow so a merge to
   `main` follows one pipeline: tests and coverage → Snyk scans → publish image
-  → deploy. A failing Snyk scan now blocks the image and the deploy. Badge
-  publishing and the version tag also wait for Snyk and still run on their own
-  path. The weekly scheduled run refreshes the Snyk results without publishing
-  or deploying.
+  → deploy. A failing Snyk scan now blocks the image and the deploy.
+- Badges publish whenever tests or Snyk fail, so a red build is visible, and a
+  new `snyk` badge records the scan result. The version tag only runs when both
+  tests and Snyk are green. The weekly scheduled run refreshes the Snyk results
+  without publishing or deploying.
 
 ## [1.2.1] - 2026-12-02
 
