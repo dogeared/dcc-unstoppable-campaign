@@ -3,11 +3,10 @@
  * Java views call these through window.Unstoppable so no inline script
  * strings live in the UI code.
  *
- * Do not force inputmode="none" on ComboBoxes here. The achievement field is
- * both a picker and a freeform text field, and suppressing the input mode on
- * touch leaves the user unable to type. Vaadin already keeps the keyboard
- * closed when a dropdown is opened by tapping the toggle or by scrolling, and
- * shows it when the text input itself is focused.
+ * Do not force inputmode="none" on any input here. Suppressing the input mode
+ * on touch leaves the user unable to type, and Vaadin already manages the
+ * keyboard for dropdowns and text fields. The achievement name is a plain
+ * text field; it is not a dropdown.
  */
 window.Unstoppable = window.Unstoppable || {};
 
