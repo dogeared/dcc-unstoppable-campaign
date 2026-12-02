@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-02
+
+### Added
+
+- Public invite links now show the full campaign sheet as a PNG when posted to
+  social media, Discord, or anywhere else that reads link previews. The invite
+  page carries Open Graph and Twitter card metadata, and
+  `/join/{token}/preview.png` renders the complete sheet with Java2D. Only
+  usable public links produce a preview: private, expired, and revoked links
+  return no metadata and a `404` image. Rendered images are cached in memory for
+  five minutes, and conditional requests are answered with `304 Not Modified`.
+
 ## [1.1.1] - 2026-12-02
 
 ### Fixed

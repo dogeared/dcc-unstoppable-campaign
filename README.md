@@ -32,6 +32,10 @@ Flyway, and Keycloak (OIDC).
   links are always private. Tokens are stored as SHA-256 hashes; the raw link is
   shown once, when it is created, and owners can change a link's role or
   visibility without changing its URL.
+- **Social previews** turn a public invite link into a rich card: the invite
+  page carries Open Graph and Twitter metadata, and
+  `/join/{token}/preview.png` renders the full campaign sheet as a PNG. Private,
+  expired, and revoked links never produce a preview.
 - **Auth** is Keycloak OIDC. The app stores the immutable Keycloak subject, so
   renaming or re-emailing a user does not lose ownership.
 
@@ -157,7 +161,7 @@ mvn -Pproduction package
 ```
 
 The production profile builds the Vaadin frontend bundle. The resulting jar is
-`target/unstoppable-1.1.1.jar`.
+`target/unstoppable-1.2.0.jar`.
 
 The Docker image is a two-stage build (Maven build, then Temurin 21 JRE):
 
