@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The **Share** button on the campaign sheet now sits after **Edit sheet** in
   the header action row.
+- Invite rows now offer **Copy link** instead of **Copy**, and public invite
+  rows add **Copy image**, which copies the direct URL of the sheet preview PNG.
+  The invite link dialog shows the copyable preview image URL for public links.
 
 ## [1.2.0] - 2026-12-02
 

@@ -76,7 +76,7 @@ public class SharePanel extends Div {
                         days.getValue());
                 String url = inviteLink(invite.token());
                 refreshInvites();
-                showInviteLink(url);
+                showInviteLink(url, publicLink.getValue());
             } catch (RuntimeException exception) {
                 Ui.error(exception.getMessage());
             }
@@ -119,10 +119,10 @@ public class SharePanel extends Div {
             Div cell = new Div();
             cell.addClassName("invite-actions");
 
-            Button copy = new Button("Copy", event -> {
+            Button copy = new Button("Copy link", event -> {
                 try {
                     showInviteLink(inviteLink(inviteService.recoverToken(
-                            campaignId, currentUser.id(), invite.id())));
+                            campaignId, currentUser.id(), invite.id())), invite.publicAccess());
                 } catch (RuntimeException exception) {
                     Ui.error(exception.getMessage());
                 }
@@ -134,6 +134,21 @@ public class SharePanel extends Div {
             }
             copy.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
             cell.add(copy);
+
+            if (invite.usable() && invite.publicAccess() && invite.copyable()) {
+                Button copyImage = new Button("Copy image", event -> {
+                    try {
+                        copyText(previewImageLink(inviteLink(inviteService.recoverToken(
+                                campaignId, currentUser.id(), invite.id()))),
+                                "Image URL copied");
+                    } catch (RuntimeException exception) {
+                        Ui.error(exception.getMessage());
+                    }
+                });
+                copyImage.setTooltipText("Copies the direct link to this sheet's preview image.");
+                copyImage.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
+                cell.add(copyImage);
+            }
 
             Button edit = new Button("Edit", event -> editInvite(invite));
             edit.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_SMALL);
@@ -216,7 +231,7 @@ public class SharePanel extends Div {
         }
     }
 
-    private void showInviteLink(String url) {
+    private void showInviteLink(String url, boolean publicAccess) {
         Dialog dialog = new Dialog();
         dialog.setHeaderTitle("Invite link ready");
         dialog.setWidth("min(560px, 94vw)");
@@ -224,16 +239,38 @@ public class SharePanel extends Div {
         link.setValue(url);
         link.setReadOnly(true);
         link.setWidthFull();
-        Button copy = new Button("Copy", event -> {
-            UI.getCurrent().getPage().executeJs(
-                    "window.Unstoppable.copyText($0)", url);
-            Ui.success("Link copied");
-        });
-        copy.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        Button close = new Button("Close", event -> dialog.close());
         dialog.add(link);
-        dialog.getFooter().add(close, copy);
+
+        Button copyLink = new Button("Copy link", event -> copyText(url, "Link copied"));
+        copyLink.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        Button close = new Button("Close", event -> dialog.close());
+
+        if (publicAccess) {
+            String imageUrl = previewImageLink(url);
+            TextField image = new TextField("Preview image URL");
+            image.setValue(imageUrl);
+            image.setReadOnly(true);
+            image.setWidthFull();
+            image.setHelperText("Paste this anywhere an image URL is accepted.");
+            dialog.add(image);
+            Button copyImage = new Button("Copy image",
+                    event -> copyText(imageUrl, "Image URL copied"));
+            copyImage.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+            dialog.getFooter().add(close, copyImage, copyLink);
+        } else {
+            dialog.getFooter().add(close, copyLink);
+        }
         dialog.open();
+    }
+
+    /** The public preview image for an invite URL, as served by SocialPreviewFilter. */
+    static String previewImageLink(String inviteUrl) {
+        return inviteUrl.endsWith("/") ? inviteUrl + "preview.png" : inviteUrl + "/preview.png";
+    }
+
+    private static void copyText(String text, String message) {
+        UI.getCurrent().getPage().executeJs("window.Unstoppable.copyText($0)", text);
+        Ui.success(message);
     }
 
     private String inviteLink(String token) {
