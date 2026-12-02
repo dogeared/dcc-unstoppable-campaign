@@ -16,6 +16,7 @@ import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Anchor;
+import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.NativeButton;
@@ -285,6 +286,27 @@ class UiViewsTest extends SpringBrowserlessTest {
                 .anyMatch(span -> "+ starting hand".equals(span.getText())));
         assertTrue(find(com.vaadin.flow.component.html.H3.class).all().stream()
                 .anyMatch(heading -> "Floor 1".equals(heading.getText())));
+    }
+
+    @Test
+    void sheetViewPlacesShareAfterEdit() {
+        when(campaignService.load(any(), any()))
+                .thenReturn(UiFixtures.richSheet(AccessRole.OWNER));
+
+        navigate(CampaignSheetView.class,
+                Map.of("campaignId", UiFixtures.CAMPAIGN_ID.toString()));
+
+        Div actions = find(Div.class).all().stream()
+                .filter(div -> div.getClassNames().contains("head-actions"))
+                .findFirst().orElseThrow();
+        List<String> labels = actions.getChildren()
+                .map(component -> component instanceof Anchor anchor
+                        ? anchor.getText()
+                        : component instanceof Button button ? button.getText() : "")
+                .toList();
+
+        assertTrue(labels.indexOf("Edit sheet") < labels.indexOf("Share"),
+                "Share should follow Edit sheet, but was " + labels);
     }
 
     @Test
