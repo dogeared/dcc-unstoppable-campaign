@@ -8,9 +8,9 @@ import com.example.unstoppable.ui.UiFixtures;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.button.Button;
-import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.select.Select;
+import com.vaadin.flow.component.textfield.TextField;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,7 +54,7 @@ class DialogsTest extends SpringBrowserlessTest {
     void achievementDialogAddsAndClosesOnCancel() {
         AtomicInteger saved = new AtomicInteger();
         AchievementDialog dialog = new AchievementDialog(service,
-                UiFixtures.CAMPAIGN_ID, "owner", List.of("First blood"), null,
+                UiFixtures.CAMPAIGN_ID, "owner", null,
                 saved::incrementAndGet);
         test(dialog).open();
 
@@ -65,7 +65,7 @@ class DialogsTest extends SpringBrowserlessTest {
         assertEquals(1, saved.get());
 
         AchievementDialog cancelled = new AchievementDialog(service,
-                UiFixtures.CAMPAIGN_ID, "owner", List.of(), null,
+                UiFixtures.CAMPAIGN_ID, "owner", null,
                 saved::incrementAndGet);
         test(cancelled).open();
         test(button(cancelled, "Cancel")).click();
@@ -77,7 +77,7 @@ class DialogsTest extends SpringBrowserlessTest {
         CampaignSheet.AchievementView existing = sheet.floors().getFirst()
                 .achievements().getFirst();
         AchievementDialog dialog = new AchievementDialog(service,
-                UiFixtures.CAMPAIGN_ID, "owner", List.of(), existing, () -> {
+                UiFixtures.CAMPAIGN_ID, "owner", existing, () -> {
                 });
         test(dialog).open();
 
@@ -89,17 +89,16 @@ class DialogsTest extends SpringBrowserlessTest {
     }
 
     @Test
-    void achievementDialogUsesSelectForFloorAndFreeformComboBoxForName() {
+    void achievementDialogUsesSelectForFloorAndTextForName() {
         AchievementDialog dialog = new AchievementDialog(service,
-                UiFixtures.CAMPAIGN_ID, "owner", List.of("First blood"), null, () -> {
+                UiFixtures.CAMPAIGN_ID, "owner", null, () -> {
                 });
         test(dialog).open();
 
         assertTrue(find(Select.class, dialog).all().stream()
                 .anyMatch(select -> "Floor".equals(select.getLabel())));
-        ComboBox<?> name = find(ComboBox.class, dialog).first();
+        TextField name = find(TextField.class, dialog).first();
         assertEquals("Achievement", name.getLabel());
-        assertTrue(name.isAllowCustomValue());
     }
 
     @Test
@@ -139,7 +138,7 @@ class DialogsTest extends SpringBrowserlessTest {
                 .addAchievement(any(), any(), anyInt(), any(), anyInt(), any());
 
         AchievementDialog dialog = new AchievementDialog(service,
-                UiFixtures.CAMPAIGN_ID, "owner", List.of(), null, () -> {
+                UiFixtures.CAMPAIGN_ID, "owner", null, () -> {
                 });
         test(dialog).open();
         test(button(dialog, "Add achievement")).click();

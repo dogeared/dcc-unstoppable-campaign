@@ -91,8 +91,6 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
 
     @Test
     void editorRendersEveryTabAndGridRowActions() {
-        when(campaignService.achievementNames(any(), any()))
-                .thenReturn(List.of("First blood"));
         when(inviteService.list(any(), any()))
                 .thenReturn(List.of(UiFixtures.invite(true), UiFixtures.invite(false)));
         openEditor(new CampaignSheetFixture(UiFixtures.richSheet(AccessRole.OWNER)));

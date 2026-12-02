@@ -507,12 +507,6 @@ public class CampaignService {
         achievements.delete(achievement);
     }
 
-    @Transactional(readOnly = true)
-    public List<String> achievementNames(UUID campaignId, String subject) {
-        access.requireReadable(campaignId, subject);
-        return achievements.findDistinctNamesForCampaign(campaignId);
-    }
-
     // ---- purchases ----------------------------------------------------------
 
     @Transactional

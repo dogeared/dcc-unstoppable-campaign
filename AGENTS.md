@@ -96,8 +96,6 @@ finalScore  = Σ floorScore − 3 × defeats + difficultyBonus
 - `CampaignService.create` seeds one player for solo campaigns and two players
   for co-op campaigns, with 14 deck slots each and nine floors. Single-player
   campaigns use seat 1 only.
-- Global achievement-name autocomplete is per campaign on purpose; do not leak
-  names across campaigns.
 
 ## Before finishing a change
 
