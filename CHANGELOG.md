@@ -5,6 +5,18 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.2] - 2026-12-02
+
+### Changed
+
+- Merged the separate `Snyk` workflow into the `CI` workflow so a merge to
+  `main` follows one pipeline: tests and coverage → Snyk scans → publish image
+  → deploy. A failing Snyk scan now blocks the image and the deploy.
+- Badges publish whenever tests or Snyk fail, so a red build is visible, and a
+  new `snyk` badge records the scan result. The version tag only runs when both
+  tests and Snyk are green. The weekly scheduled run refreshes the Snyk results
+  without publishing or deploying.
+
 ## [1.2.1] - 2026-12-02
 
 ### Changed

@@ -3,6 +3,7 @@
 [![Tests](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/dogeared/dcc-unstoppable-campaign/badges/tests.json)](https://github.com/dogeared/dcc-unstoppable-campaign/actions/workflows/ci.yml)
 [![Backend coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/dogeared/dcc-unstoppable-campaign/badges/backend-coverage.json)](https://github.com/dogeared/dcc-unstoppable-campaign/actions/workflows/ci.yml)
 [![Frontend coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/dogeared/dcc-unstoppable-campaign/badges/frontend-coverage.json)](https://github.com/dogeared/dcc-unstoppable-campaign/actions/workflows/ci.yml)
+[![Snyk](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/dogeared/dcc-unstoppable-campaign/badges/security.json)](https://github.com/dogeared/dcc-unstoppable-campaign/actions/workflows/ci.yml)
 [![Version](https://img.shields.io/github/v/tag/dogeared/dcc-unstoppable-campaign?label=version)](CHANGELOG.md)
 
 A web replacement for the paper campaign sheet in *Dungeon Crawler Carl:
@@ -161,7 +162,7 @@ mvn -Pproduction package
 ```
 
 The production profile builds the Vaadin frontend bundle. The resulting jar is
-`target/unstoppable-1.2.1.jar`.
+`target/unstoppable-1.2.2.jar`.
 
 The Docker image is a two-stage build (Maven build, then Temurin 21 JRE):
 
@@ -173,8 +174,7 @@ docker build -t unstoppable .
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| [`CI`](.github/workflows/ci.yml) | pushes to `main`, pull requests | Runs the backend (JUnit + JaCoCo) and frontend (Vitest) tests with coverage. On `main`, it publishes the badge data to the `badges` branch, creates a git tag for a new `pom.xml` version, pushes a container image to GHCR, and calls the deploy webhook. |
-| [`Snyk`](.github/workflows/snyk.yml) | pushes to `main`, pull requests, weekly | Runs `snyk test` on both the Maven and npm dependency trees plus `snyk code test`; fails on high or critical issues. Needs the `SNYK_TOKEN` repository secret. |
+| [`CI`](.github/workflows/ci.yml) | pushes to `main`, pull requests, weekly | One pipeline: tests and coverage (JUnit + JaCoCo, Vitest) → Snyk scans → publish image → deploy. Snyk runs `snyk test` on both the Maven and npm dependency trees plus `snyk code test`, and fails on high or critical issues; a failing scan blocks the image and deploy. On `main`, badges publish after tests and Snyk even when either fails, and a `snyk` badge records the scan result; the version tag only runs when both are green. The weekly run refreshes the Snyk results without publishing or deploying. Needs the `SNYK_TOKEN` repository secret. |
 
 ### Auto-deploy allowlist
 
