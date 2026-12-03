@@ -30,11 +30,21 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Restore the Maven repository with a prefix restore key. The version bump in
+      # every release changes pom.xml (and therefore the exact cache key), so the
+      # prefix fallback is what keeps a release from re-downloading every dependency
+      # from Maven Central, which occasionally answers 429.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-
+
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
 
       - uses: actions/setup-node@v6
         with:
@@ -53,11 +63,26 @@ jobs:
         run: npm run test:coverage
 
       # Test failures don't stop the build, so the JaCoCo report and badges are still produced;
-      # the job is failed at the end instead
+      # the job is failed at the end instead. `-Dmaven.test.failure.ignore=true` also means a
+      # non-zero exit is a resolution/build failure, which is what the retry loop is for:
+      # Maven Central intermittently answers 429 to shared runner IPs, and a retry a few
+      # seconds later normally succeeds.
       - name: Run backend tests with coverage
         id: build
         continue-on-error: true
-        run: mvn -B test -Dmaven.test.failure.ignore=true
+        run: |
+          for attempt in 1 2 3 4 5; do
+            if mvn -B test -Dmaven.test.failure.ignore=true \
+                -Dmaven.wagon.http.retryHandler.count=5; then
+              exit 0
+            fi
+            if [ "$attempt" = "5" ]; then
+              echo "::error::Maven failed after $attempt attempts"
+              exit 1
+            fi
+            echo "Maven failed (attempt $attempt/5); retrying in $((attempt * 10))s"
+            sleep $((attempt * 10))
+          done
 
       - name: Summarize results and build badges
         id: results
@@ -100,12 +125,20 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # Same shared Maven cache as the test job: Snyk resolves the dependency tree
+      # through Maven, so it hits the same 429s on a cold repository.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository
+          key: maven-${{ runner.os }}-${{ hashFiles('**/pom.xml') }}
+          restore-keys: |
+            maven-${{ runner.os }}-
+
       # Snyk resolves the Maven dependency tree, which needs a JDK
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-          cache: maven
 
       - uses: actions/setup-node@v7
         with:
