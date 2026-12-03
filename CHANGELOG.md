@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   runner. The Docker build retries dependency resolution with backoff (the
   first 1.2.2 release failed on a `429 Too Many Requests`) and keeps the local
   Maven repository in a BuildKit cache mount.
+- The CI test job retries `mvn test` with backoff on the same `429` failures,
+  and the test and Snyk jobs restore the Maven repository with a prefix cache
+  key so a version bump no longer forces a full re-download.
 
 ## [1.2.2] - 2026-12-02
 
