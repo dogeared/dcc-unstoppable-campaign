@@ -175,7 +175,7 @@ mvn -Pproduction package
 ```
 
 The production profile builds the Vaadin frontend bundle. The resulting jar is
-`target/unstoppable-2.0.4.jar`.
+`target/unstoppable-2.0.5.jar`.
 
 The Docker image is a two-stage build (Maven build, then Temurin 21 JRE):
 
@@ -200,8 +200,9 @@ matching platform card is marked **Your device**. On iPhone and iPad, install
 from **Share → Add to Home Screen** and leave **Open as Web App** on. It is on by
 default, and with it off the icon only bookmarks the page and opens inside
 Safari with the browser bars. iOS 16 and earlier have no such switch; their home
-screen icons always open as a web app. The label under the icon is
-**DCC Unstoppable**, kept distinct from the original Unstoppable game.
+screen icons always open as a web app. The label under the icon is **DCCU**,
+kept distinct from the original Unstoppable game, and the icon shows **DCC**
+above a centered **U** at the same size.
 
 Offline edits do not try to drive the Vaadin UI. Instead, the cached page in
 `src/main/resources/META-INF/resources/offline/` keeps the last sheet and a
