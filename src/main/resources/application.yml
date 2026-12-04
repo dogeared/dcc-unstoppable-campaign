@@ -25,14 +25,12 @@ spring:
     jdbc:
       initialize-schema: never
       cleanup-cron: "0 */10 * * * *"
-      # Vaadin loads its VaadinSession attribute and mutates it in place rather
-      # than calling setAttribute again, so ON_SET_ATTRIBUTE loses the UI on the
-      # next request and every UIDL call reports the session as expired.
-      # SaveMode.ALWAYS does not help here: the JDBC repository fills its
-      # change set from the attribute names that exist when the JdbcSession is
-      # constructed, and attributes are attached afterwards. ON_GET_ATTRIBUTE
-      # marks the VaadinSession dirty as soon as Vaadin reads it, which is what
-      # makes in-place UI mutations survive the request.
+      # The Vaadin UI tree is kept in memory (see VaadinSessionStore), so only a
+      # small session token, the security context and Vaadin's lock are
+      # serialized. ON_GET_ATTRIBUTE marks the session dirty whenever an
+      # attribute is read, which makes every request refresh last_accessed_time
+      # and expiry_time. Without it Spring Session would expire a session 30
+      # days after it was created, even for users who open the app daily.
       save-mode: on-get-attribute
 
 app:

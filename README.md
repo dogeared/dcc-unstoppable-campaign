@@ -48,7 +48,10 @@ Flyway, and Keycloak (OIDC).
 - **Auth** is Keycloak OIDC. The app stores the immutable Keycloak subject, so
   renaming or re-emailing a user does not lose ownership. HTTP sessions live in
   Postgres through Spring Session, so a deploy or container restart keeps you
-  signed in; Keycloak SSO and the app session both last 30 days.
+  signed in; Keycloak SSO and the app session both last 30 days. Only the small
+  session token and the security context are serialized: the Vaadin UI tree is
+  held in memory by `VaadinSessionStore`, so a restart reopens the page for the
+  same signed-in user instead of failing to serialize Spring beans.
 
 See [`docs/form-field-map.md`](docs/form-field-map.md) for the field-by-field
 mapping from the paper sheet and the rule semantics.
@@ -172,7 +175,7 @@ mvn -Pproduction package
 ```
 
 The production profile builds the Vaadin frontend bundle. The resulting jar is
-`target/unstoppable-2.0.1.jar`.
+`target/unstoppable-2.0.2.jar`.
 
 The Docker image is a two-stage build (Maven build, then Temurin 21 JRE):
 
