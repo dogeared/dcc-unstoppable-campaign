@@ -20,6 +20,7 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.NativeButton;
+import com.vaadin.flow.component.html.NativeDetails;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.spring.security.AuthenticationContext;
@@ -287,6 +288,48 @@ class UiViewsTest extends SpringBrowserlessTest {
                 .anyMatch(span -> "+ starting hand".equals(span.getText())));
         assertTrue(find(com.vaadin.flow.component.html.H3.class).all().stream()
                 .anyMatch(heading -> "Floor 1".equals(heading.getText())));
+    }
+
+    @Test
+    void sheetViewGroupsFloorsIntoCollapsibleSections() {
+        when(campaignService.load(any(), any()))
+                .thenReturn(UiFixtures.richSheetWithSevenFloors(AccessRole.VIEWER));
+
+        navigate(CampaignSheetView.class,
+                Map.of("campaignId", UiFixtures.CAMPAIGN_ID.toString()));
+
+        List<NativeDetails> groups = find(NativeDetails.class).all().stream()
+                .filter(details -> details.getClassNames().contains("floor-group"))
+                .toList();
+        assertEquals(3, groups.size(), "seven floors should break into three groups");
+        assertEquals(List.of("Floors 1 - 3", "Floors 4 - 6", "Floor 7"),
+                groups.stream().map(NativeDetails::getSummaryText).toList(),
+                "each section is named for the floors it contains");
+        assertTrue(groups.stream().allMatch(NativeDetails::isOpen),
+                "sections start expanded so the sheet is readable on first load");
+
+        for (NativeDetails group : groups) {
+            Div body = (Div) group.getContent();
+            assertEquals(List.of("Floor", "Floor Score", "Defeats", "Completed"),
+                    body.getChildren()
+                            .map(row -> cellText((Div) row).getFirst())
+                            .toList(),
+                    "each group repeats its row labels");
+        }
+
+        Div firstHead = (Div) groups.getFirst().getContent().getChildren().findFirst().orElseThrow();
+        assertEquals(List.of("Floor", "1st", "2nd", "3rd"), cellText(firstHead));
+        Div lastHead = (Div) groups.getLast().getContent().getChildren().findFirst().orElseThrow();
+        assertEquals(List.of("Floor", "7th"), cellText(lastHead),
+                "the last group starts again with its own row labels");
+    }
+
+    private static List<String> cellText(Div row) {
+        return row.getChildren()
+                .map(cell -> (Div) cell)
+                .map(cell -> cell.getChildren().findFirst().orElseThrow())
+                .map(component -> ((com.vaadin.flow.component.html.Span) component).getText())
+                .toList();
     }
 
     @Test

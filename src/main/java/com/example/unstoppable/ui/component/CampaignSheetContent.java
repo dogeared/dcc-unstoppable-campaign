@@ -15,14 +15,22 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.NativeDetails;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
+
+import java.util.List;
 
 /**
  * The read-only campaign sheet itself. Shared by the authenticated sheet route
  * and by public invite links, which render it outside the app shell.
  */
 public class CampaignSheetContent extends Div {
+
+    private static final String[] FLOOR_ORDINALS =
+            {"1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"};
+
+    private static final int FLOORS_PER_GROUP = 3;
 
     private final CampaignSheet sheet;
     private final InviteService inviteService;
@@ -154,6 +162,7 @@ public class CampaignSheetContent extends Div {
         scroll.addClassName("paper-scroll");
         scroll.add(floorGrid());
         paper.add(scroll);
+        paper.add(floorGroups());
 
         paper.add(partyStrip());
 
@@ -177,8 +186,7 @@ public class CampaignSheetContent extends Div {
         head.addClassName("floor-row");
         head.addClassName("floor-head");
         head.add(cell("Floor", "floor-label"));
-        String[] ordinals = {"1st", "2nd", "3rd", "4th", "5th", "6th", "7th", "8th", "9th"};
-        for (String ordinal : ordinals) {
+        for (String ordinal : FLOOR_ORDINALS) {
             head.add(cell(ordinal, "floor-cell"));
         }
         grid.add(head);
@@ -203,18 +211,93 @@ public class CampaignSheetContent extends Div {
         status.addClassName("floor-row");
         status.add(cell("Completed", "floor-label"));
         for (CampaignSheet.FloorView floor : sheet.floors()) {
-            Div cell = cell("", "floor-cell");
-            if (floor.completed()) {
-                Span done = new Span("✓");
-                done.addClassName("tick");
-                cell.add(done);
-            } else {
-                cell.add(new Span("—"));
-            }
-            status.add(cell);
+            status.add(completedCell(floor));
         }
         grid.add(status);
         return grid;
+    }
+
+    /**
+     * Narrow-screen version of the floor table. Floors are grouped so the row
+     * labels repeat instead of scrolling off to the left, and each group is a
+     * native disclosure so long sheets can be collapsed down.
+     */
+    private Div floorGroups() {
+        Div groups = new Div();
+        groups.addClassName("floor-groups");
+        List<CampaignSheet.FloorView> floors = sheet.floors();
+        for (int start = 0; start < floors.size(); start += FLOORS_PER_GROUP) {
+            List<CampaignSheet.FloorView> chunk =
+                    floors.subList(start, Math.min(start + FLOORS_PER_GROUP, floors.size()));
+            groups.add(floorGroup(chunk, start));
+        }
+        return groups;
+    }
+
+    private NativeDetails floorGroup(List<CampaignSheet.FloorView> floors, int startIndex) {
+        NativeDetails group = new NativeDetails();
+        group.addClassName("floor-group");
+        group.setSummaryText(floorGroupTitle(floors));
+        group.setOpen(true);
+
+        Div body = new Div();
+        body.addClassName("floor-group-body");
+        body.getStyle().set("--floor-count", Integer.toString(floors.size()));
+
+        Div head = floorGroupRow("Floor", "floor-head");
+        for (int i = 0; i < floors.size(); i++) {
+            head.add(cell(FLOOR_ORDINALS[startIndex + i], "floor-cell"));
+        }
+        body.add(head);
+
+        Div scores = floorGroupRow("Floor Score", null);
+        for (CampaignSheet.FloorView floor : floors) {
+            scores.add(cell(Integer.toString(floor.floorScore()), "floor-cell"));
+        }
+        body.add(scores);
+
+        Div defeats = floorGroupRow("Defeats", null);
+        for (CampaignSheet.FloorView floor : floors) {
+            defeats.add(cell(Integer.toString(floor.defeats()), "floor-cell"));
+        }
+        body.add(defeats);
+
+        Div status = floorGroupRow("Completed", null);
+        for (CampaignSheet.FloorView floor : floors) {
+            status.add(completedCell(floor));
+        }
+        body.add(status);
+
+        group.setContent(body);
+        return group;
+    }
+
+    private static String floorGroupTitle(List<CampaignSheet.FloorView> floors) {
+        int first = floors.getFirst().floorNumber();
+        int last = floors.getLast().floorNumber();
+        return first == last ? "Floor " + first : "Floors " + first + " - " + last;
+    }
+
+    private Div floorGroupRow(String label, String extraClass) {
+        Div row = new Div();
+        row.addClassName("floor-group-row");
+        if (extraClass != null) {
+            row.addClassName(extraClass);
+        }
+        row.add(cell(label, "floor-label"));
+        return row;
+    }
+
+    private Div completedCell(CampaignSheet.FloorView floor) {
+        Div cell = cell("", "floor-cell");
+        if (floor.completed()) {
+            Span done = new Span("✓");
+            done.addClassName("tick");
+            cell.add(done);
+        } else {
+            cell.add(new Span("—"));
+        }
+        return cell;
     }
 
     private Div partyStrip() {

@@ -91,6 +91,19 @@ public final class UiFixtures {
                 rich.purchases(), rich.totals());
     }
 
+    public static CampaignSheet richSheetWithSevenFloors(AccessRole role) {
+        CampaignSheet rich = richSheet(role);
+        List<CampaignSheet.FloorView> floors = new java.util.ArrayList<>(rich.floors());
+        while (floors.size() < 7) {
+            int number = floors.size() + 1;
+            floors.add(new CampaignSheet.FloorView(
+                    number, 0, 0, 0, false, null, null, List.of(), List.of()));
+        }
+        return new CampaignSheet(rich.id(), rich.partyName(), rich.difficulty(),
+                rich.playerMode(), rich.status(), role, rich.players(),
+                List.copyOf(floors), rich.purchases(), rich.totals());
+    }
+
     public static CampaignSheet completedSheet(AccessRole role) {
         CampaignSheet rich = richSheet(role);
         return new CampaignSheet(rich.id(), rich.partyName(), rich.difficulty(),

@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-04
+
+### Changed
+
+- On screens narrower than 860px the floor table no longer scrolls
+  horizontally. It breaks into collapsible groups of three floors, each named
+  for its contents (**Floors 1 - 3**, **Floors 4 - 6**, **Floor 7**), and
+  repeats the Floor, Floor Score, Defeats, and Completed row labels in every
+  group. Sections start expanded and can be collapsed to shorten the page.
+- The grouped layout reflows with the viewport, so portrait, landscape, and
+  mid-session rotation all fit without sideways scrolling. Desktop keeps the
+  full nine-floor grid.
+
 ## [2.0.5] - 2026-12-04
 
 ### Changed

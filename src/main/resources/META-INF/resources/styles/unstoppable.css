@@ -859,6 +859,54 @@ vaadin-integer-field {
   padding-bottom: 0.35rem;
 }
 
+/*
+ * Narrow screens show the floor table as collapsible groups, so the row
+ * labels stay visible instead of scrolling horizontally with the columns.
+ */
+.floor-groups {
+  display: none;
+}
+
+.floor-group {
+  border: 2px solid var(--u-paper-ink);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.floor-group > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.7rem;
+  cursor: pointer;
+  list-style: none;
+  background: var(--u-paper-ink);
+  color: var(--u-paper);
+  font-family: var(--u-condensed);
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.floor-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.floor-group > summary::after {
+  content: "▾";
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.floor-group:not([open]) > summary::after {
+  content: "▸";
+}
+
+.floor-group[open] > summary {
+  border-bottom: 2px solid var(--u-paper-ink);
+}
+
 .floor-grid {
   min-width: 760px;
   border: 2px solid var(--u-paper-ink);
@@ -1446,6 +1494,57 @@ vaadin-integer-field {
 
   .player-grid {
     grid-template-columns: 1fr;
+  }
+
+  .paper-scroll {
+    display: none;
+  }
+
+  .floor-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    align-items: start;
+    gap: 0.8rem;
+  }
+
+  .floor-group {
+    min-width: 0;
+  }
+
+  .floor-group-row {
+    display: grid;
+    grid-template-columns:
+      minmax(84px, 1.2fr) repeat(var(--floor-count, 3), minmax(0, 1fr));
+  }
+
+  .floor-group-body > .floor-group-row:first-child {
+    border-top: 0;
+  }
+
+  .floor-group-row + .floor-group-row {
+    border-top: 1px solid var(--u-paper-line);
+  }
+
+  .floor-group-row .floor-label,
+  .floor-group-row .floor-cell {
+    min-width: 0;
+    padding: 0.5rem 0.45rem;
+    border-right: 1px solid var(--u-paper-line);
+  }
+
+  .floor-group-row .floor-label {
+    font-size: 0.8rem;
+    line-height: 1.25;
+  }
+
+  .floor-group-row .floor-cell {
+    padding-left: 0.3rem;
+    padding-right: 0.3rem;
+    font-size: 0.95rem;
+  }
+
+  .floor-group-row > :last-child {
+    border-right: 0;
   }
 }
 
