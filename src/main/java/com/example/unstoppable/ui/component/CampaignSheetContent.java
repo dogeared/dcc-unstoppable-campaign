@@ -226,19 +226,36 @@ public class CampaignSheetContent extends Div {
         Div groups = new Div();
         groups.addClassName("floor-groups");
         List<CampaignSheet.FloorView> floors = sheet.floors();
-        for (int start = 0; start < floors.size(); start += FLOORS_PER_GROUP) {
+        int openGroup = preferredFloorGroup(floors);
+        for (int start = 0, group = 0; start < floors.size();
+                start += FLOORS_PER_GROUP, group++) {
             List<CampaignSheet.FloorView> chunk =
                     floors.subList(start, Math.min(start + FLOORS_PER_GROUP, floors.size()));
-            groups.add(floorGroup(chunk, start));
+            groups.add(floorGroup(chunk, start, group == openGroup));
         }
         return groups;
     }
 
-    private NativeDetails floorGroup(List<CampaignSheet.FloorView> floors, int startIndex) {
+    /**
+     * Opens the last group with saved data, matching the editor's floor tab.
+     * Before anything is entered, the first group is open instead.
+     */
+    private static int preferredFloorGroup(List<CampaignSheet.FloorView> floors) {
+        int group = 0;
+        for (int index = 0; index < floors.size(); index++) {
+            if (floors.get(index).hasData()) {
+                group = index / FLOORS_PER_GROUP;
+            }
+        }
+        return group;
+    }
+
+    private NativeDetails floorGroup(List<CampaignSheet.FloorView> floors, int startIndex,
+            boolean open) {
         NativeDetails group = new NativeDetails();
         group.addClassName("floor-group");
         group.setSummaryText(floorGroupTitle(floors));
-        group.setOpen(true);
+        group.setOpen(open);
 
         Div body = new Div();
         body.addClassName("floor-group-body");

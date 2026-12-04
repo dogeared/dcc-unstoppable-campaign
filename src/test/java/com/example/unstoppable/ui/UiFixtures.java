@@ -97,7 +97,9 @@ public final class UiFixtures {
         while (floors.size() < 7) {
             int number = floors.size() + 1;
             floors.add(new CampaignSheet.FloorView(
-                    number, 0, 0, 0, false, null, null, List.of(), List.of()));
+                    number, 0, 0, 0, false, null,
+                    number == 5 ? "scouted the fifth floor" : null,
+                    List.of(), List.of()));
         }
         return new CampaignSheet(rich.id(), rich.partyName(), rich.difficulty(),
                 rich.playerMode(), rich.status(), role, rich.players(),

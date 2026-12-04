@@ -305,8 +305,12 @@ class UiViewsTest extends SpringBrowserlessTest {
         assertEquals(List.of("Floors 1 - 3", "Floors 4 - 6", "Floor 7"),
                 groups.stream().map(NativeDetails::getSummaryText).toList(),
                 "each section is named for the floors it contains");
-        assertTrue(groups.stream().allMatch(NativeDetails::isOpen),
-                "sections start expanded so the sheet is readable on first load");
+        assertTrue(groups.get(1).isOpen(),
+                "only the last group with entry data starts open");
+        assertFalse(groups.get(0).isOpen(),
+                "earlier groups with data collapse out of the way");
+        assertFalse(groups.get(2).isOpen(),
+                "later groups without data start collapsed");
 
         for (NativeDetails group : groups) {
             Div body = (Div) group.getContent();
