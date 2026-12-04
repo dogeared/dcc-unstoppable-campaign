@@ -31,6 +31,10 @@ to `host.docker.internal:8084`.
 - `config/` — explicit OIDC client registration (`KeycloakClientConfig`).
   Do not switch to discovery: it would bake the public hostname into
   back-channel URLs. `KeycloakProperties` splits public and internal URLs.
+  `VaadinSessionStore` + `InMemoryVaadinSpringServlet` keep the `VaadinSession`
+  and its lock in JVM memory: Spring Session must never serialize the UI tree,
+  because views hold CGLIB-proxied Spring beans. Only a session token goes into
+  the Postgres HTTP session.
 - `domain/` — JPA entities with no business logic beyond small state methods.
   Enum rules (benefit costs, difficulty bonuses) live on the enum.
 - `repository/` — Spring Data interfaces. Add query methods here rather than

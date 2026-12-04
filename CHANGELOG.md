@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.2] - 2026-12-04
+
+### Fixed
+
+- Signing in no longer ends in an internal error on the campaigns page. The
+  Vaadin UI tree holds Spring service references, which Spring exposes as
+  proxies that cannot be serialized, so Spring Session could not write the
+  `VaadinSession` to Postgres and every UIDL request after login failed with
+  `NotSerializableException`. The servlet now keeps the `VaadinSession` (and
+  its session lock) in memory through `VaadinSessionStore` and persists only a
+  small session token, so the security context still survives a deploy while
+  the page is rebuilt fresh on the other side.
+
 ## [2.0.1] - 2026-12-04
 
 ### Fixed
