@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.1] - 2026-12-04
+
+### Fixed
+
+- The deployed app no longer reloads the page forever instead of rendering it.
+  Vaadin loads its session object and mutates it in place, so the JDBC session
+  repository now runs with `save-mode: on-get-attribute` and re-serializes the
+  Vaadin session on every request. Previously the UI state was never written
+  back after the first request, every UIDL call reported the session as
+  expired, and the browser retried in a loop. A regression test now drives the
+  JDBC repository through a read-modify-write cycle so the save mode cannot
+  silently regress.
+
 ## [2.0.0] - 2026-12-04
 
 ### Added
