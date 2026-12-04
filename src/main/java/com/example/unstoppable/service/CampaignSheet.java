@@ -79,6 +79,15 @@ public record CampaignSheet(
                     || (attempts != null && !attempts.isEmpty())
                     || (achievements != null && !achievements.isEmpty());
         }
+
+        /**
+         * True when the floor table itself shows something: a score, defeats,
+         * or a cleared mark. Notes and zero-XP achievements are real data, but
+         * they are not visible in the sheet's floor groups.
+         */
+        public boolean hasDisplayedData() {
+            return completed || floorScore != 0 || defeats > 0;
+        }
     }
 
     public record AttemptView(
