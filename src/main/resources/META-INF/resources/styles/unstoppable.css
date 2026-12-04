@@ -599,6 +599,12 @@ vaadin-integer-field {
   border-color: rgba(240, 196, 106, 0.42);
 }
 
+.chip-saved {
+  color: #9ed88b;
+  background: rgba(126, 199, 108, 0.14);
+  border-color: rgba(126, 199, 108, 0.45);
+}
+
 /* ------------------------------------------------------------------- stats */
 
 .stat-grid {
@@ -1008,18 +1014,27 @@ vaadin-integer-field {
 
 .deck-row {
   display: grid;
-  grid-template-columns: 2rem 1.35fr 1.65fr 1.2fr;
+  /* minmax(0, …) keeps a long unbreakable upgrade name from widening a
+     single row's tracks, which knocked that row's borders out of line. */
+  grid-template-columns: 2rem minmax(0, 1.35fr) minmax(0, 1.65fr) minmax(0, 1.2fr);
   border-top: 1px solid var(--u-paper-line);
   font-size: 0.8rem;
 }
 
 .deck-row > div {
+  min-width: 0;
   padding: 0.32rem 0.5rem;
   border-right: 1px solid var(--u-paper-line);
   display: flex;
   flex-wrap: wrap;
   gap: 0.25rem;
   align-items: center;
+  overflow-wrap: anywhere;
+}
+
+.deck-row > div > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .deck-row > div:last-child {
@@ -1510,6 +1525,15 @@ vaadin-integer-field {
   .landing-actions .btn-primary,
   .landing-actions .btn-ghost {
     width: 100%;
+  }
+
+  .deck-row {
+    grid-template-columns: 1.4rem minmax(0, 1.15fr) minmax(0, 1.5fr) minmax(0, 1.1fr);
+    font-size: 0.72rem;
+  }
+
+  .deck-row > div {
+    padding: 0.3rem 0.34rem;
   }
 }
 

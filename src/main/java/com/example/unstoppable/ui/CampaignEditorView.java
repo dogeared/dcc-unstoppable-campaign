@@ -62,6 +62,9 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
     private UUID campaignId;
     private CampaignSheet sheet;
     private int selectedTabIndex;
+    private Integer openFloorNumber;
+    private boolean floorsInitialized;
+    private Integer savedFloorNumber;
 
     public CampaignEditorView(CampaignService campaignService,
             InviteService inviteService, CurrentUser currentUser) {
@@ -117,6 +120,16 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
     }
 
     private void reload() {
+        savedFloorNumber = null;
+        reloadSheet();
+    }
+
+    private void reloadAfterFloorSave(int floorNumber) {
+        savedFloorNumber = floorNumber;
+        reloadSheet();
+    }
+
+    private void reloadSheet() {
         sheet = campaignService.load(campaignId, currentUser.id());
         render();
     }
@@ -439,16 +452,69 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
     private Div floorsTab() {
         Div body = new Div();
         body.addClassName("tab-body");
+        List<CampaignSheet.FloorView> floors = sheet.floors();
         Accordion accordion = new Accordion();
         accordion.setWidthFull();
-        for (CampaignSheet.FloorView floor : sheet.floors()) {
+        for (CampaignSheet.FloorView floor : floors) {
             accordion.add("Floor " + floor.floorNumber() + " · "
                             + floor.floorScore() + " XP · " + floor.defeats()
                             + (floor.defeats() == 1 ? " defeat" : " defeats"),
                     floorPanel(floor));
         }
+
+        if (!floorsInitialized) {
+            floorsInitialized = true;
+            openFloorNumber = preferredFloor(floors);
+        }
+        int openIndex = indexOfFloor(floors, openFloorNumber);
+        if (openIndex >= 0) {
+            accordion.open(openIndex);
+        } else {
+            accordion.close();
+        }
+        accordion.addOpenedChangeListener(event -> {
+            int index = event.getOpenedIndex().orElse(-1);
+            openFloorNumber = index >= 0 && index < floors.size()
+                    ? floors.get(index).floorNumber() : null;
+        });
+
         body.add(accordion);
         return body;
+    }
+
+    /** The highest floor with any saved data, falling back to the first floor. */
+    private Integer preferredFloor(List<CampaignSheet.FloorView> floors) {
+        Integer highest = null;
+        for (CampaignSheet.FloorView floor : floors) {
+            if (hasFloorData(floor)) {
+                highest = floor.floorNumber();
+            }
+        }
+        if (highest != null) {
+            return highest;
+        }
+        return floors.isEmpty() ? null : floors.getFirst().floorNumber();
+    }
+
+    private boolean hasFloorData(CampaignSheet.FloorView floor) {
+        return floor.completed()
+                || floor.bossQuestXp() > 0
+                || floor.floorScore() > 0
+                || (floor.notes() != null && !floor.notes().isBlank())
+                || !floor.attempts().isEmpty()
+                || !floor.achievements().isEmpty();
+    }
+
+    private int indexOfFloor(List<CampaignSheet.FloorView> floors, Integer floorNumber) {
+        if (floorNumber == null) {
+            return -1;
+        }
+        for (int index = 0; index < floors.size(); index++) {
+            if (floorNumber.equals(floors.get(index).floorNumber())) {
+                return index;
+            }
+        }
+        return -1;
     }
 
     private Div floorPanel(CampaignSheet.FloorView floor) {
@@ -459,6 +525,10 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
         head.addClassName("floor-panel-head");
         head.add(chip(floor.completed() ? "cleared " + Ui.date(floor.completedAt())
                 : "not cleared", floor.completed() ? "chip-accent" : "chip-quiet"));
+        if (savedFloorNumber != null
+                && savedFloorNumber.equals(floor.floorNumber())) {
+            head.add(chip("saved", "chip-saved"));
+        }
         head.add(new Span("Floor score: " + floor.floorScore() + " XP"));
         head.add(new Span("Defeats: " + floor.defeats()));
         body.add(head);
@@ -478,8 +548,9 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
             try {
                 campaignService.updateFloor(campaignId, currentUser.id(),
                         floor.floorNumber(), bossXp.getValue(), notes.getValue());
-                Ui.success("Floor updated");
-                reload();
+                openFloorNumber = floor.floorNumber();
+                Ui.success("Floor " + floor.floorNumber() + " saved");
+                reloadAfterFloorSave(floor.floorNumber());
             } catch (RuntimeException exception) {
                 Ui.error(exception.getMessage());
             }

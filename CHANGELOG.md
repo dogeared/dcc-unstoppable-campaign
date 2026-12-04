@@ -5,6 +5,23 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.3.0] - 2026-12-04
+
+### Changed
+
+- Saving a floor no longer collapses the accordion back to floor 1. The floor
+  you were editing stays open and shows a temporary `saved` chip.
+- The Floors tab opens the highest floor that has saved data when you first
+  visit it, instead of always starting at floor 1.
+- The sheet's score tile reads `In-progress score` until the campaign is marked
+  complete, when it becomes `Final score`.
+
+### Fixed
+
+- Long deck upgrade names (such as "Achievement") no longer push a single row's
+  column borders out of alignment on narrow screens. The deck grid now uses
+  shrinkable tracks and wraps long words, with tighter type on phones.
+
 ## [1.2.3] - 2026-12-03
 
 ### Fixed

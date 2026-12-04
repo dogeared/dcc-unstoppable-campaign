@@ -362,6 +362,35 @@ class UiViewsTest extends SpringBrowserlessTest {
     }
 
     @Test
+    void sheetViewLabelsScoreAsInProgressUntilComplete() {
+        when(campaignService.load(any(), any()))
+                .thenReturn(UiFixtures.richSheet(AccessRole.VIEWER));
+
+        navigate(CampaignSheetView.class,
+                Map.of("campaignId", UUID.randomUUID().toString()));
+
+        assertTrue(find(com.vaadin.flow.component.html.Span.class).all().stream()
+                        .anyMatch(span -> "In-progress score".equals(span.getText())),
+                "an active campaign should not call the score final");
+        assertTrue(find(com.vaadin.flow.component.html.Span.class).all().stream()
+                .noneMatch(span -> "Final score".equals(span.getText())));
+    }
+
+    @Test
+    void sheetViewLabelsScoreAsFinalWhenComplete() {
+        when(campaignService.load(any(), any()))
+                .thenReturn(UiFixtures.completedSheet(AccessRole.VIEWER));
+
+        navigate(CampaignSheetView.class,
+                Map.of("campaignId", UUID.randomUUID().toString()));
+
+        assertTrue(find(com.vaadin.flow.component.html.Span.class).all().stream()
+                .anyMatch(span -> "Final score".equals(span.getText())));
+        assertTrue(find(com.vaadin.flow.component.html.Span.class).all().stream()
+                .noneMatch(span -> "In-progress score".equals(span.getText())));
+    }
+
+    @Test
     void sheetViewShowsCompletedStatus() {
         when(campaignService.load(any(), any()))
                 .thenReturn(UiFixtures.completedSheet(AccessRole.EDITOR));

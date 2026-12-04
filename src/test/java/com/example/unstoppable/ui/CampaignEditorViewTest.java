@@ -11,6 +11,7 @@ import com.example.unstoppable.service.InviteView;
 import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.Component;
+import com.vaadin.flow.component.accordion.Accordion;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.select.Select;
@@ -175,6 +176,35 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
         test(buttons("Save floor").getFirst()).click();
         verify(campaignService).updateFloor(eq(UiFixtures.CAMPAIGN_ID), eq("owner"),
                 eq(1), eq(30), any());
+    }
+
+    @Test
+    void floorsTabOpensHighestFloorWithData() {
+        openEditor(new CampaignSheetFixture(
+                UiFixtures.richSheetWithThirdFloor(AccessRole.OWNER)));
+
+        test(find(TabSheet.class).first()).select("Floors");
+
+        Accordion accordion = find(Accordion.class).first();
+        assertEquals(2, accordion.getOpenedIndex().orElse(-1),
+                "floor 3 has data, so it should be the one expanded");
+    }
+
+    @Test
+    void savingFloorKeepsThatFloorOpenAndShowsSavedChip() {
+        openEditor(new CampaignSheetFixture(
+                UiFixtures.richSheetWithThirdFloor(AccessRole.OWNER)));
+
+        test(find(TabSheet.class).first()).select("Floors");
+        assertEquals(2, find(Accordion.class).first().getOpenedIndex().orElse(-1));
+
+        test(buttons("Save floor").get(2)).click();
+
+        assertEquals(2, find(Accordion.class).first().getOpenedIndex().orElse(-1),
+                "saving floor 3 should keep floor 3 expanded");
+        assertTrue(find(Span.class).all().stream()
+                .anyMatch(span -> "saved".equals(span.getText())),
+                "the saved floor should show a saved chip");
     }
 
     @Test
