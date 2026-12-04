@@ -13,7 +13,7 @@
 
     <groupId>com.example</groupId>
     <artifactId>unstoppable</artifactId>
-    <version>2.0.0</version>
+    <version>2.0.1</version>
     <name>unstoppable</name>
     <description>Dungeon Crawler Carl: Unstoppable campaign sheet</description>
 
@@ -100,6 +100,11 @@
         <dependency>
             <groupId>org.springframework.security</groupId>
             <artifactId>spring-security-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>com.h2database</groupId>
+            <artifactId>h2</artifactId>
             <scope>test</scope>
         </dependency>
         <!-- Browserless Vaadin view tests (free since Vaadin 25.1) -->
