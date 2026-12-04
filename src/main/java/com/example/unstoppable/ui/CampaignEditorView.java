@@ -491,7 +491,7 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
     private Integer preferredFloor(List<CampaignSheet.FloorView> floors) {
         Integer highest = null;
         for (CampaignSheet.FloorView floor : floors) {
-            if (hasFloorData(floor)) {
+            if (floor.hasData()) {
                 highest = floor.floorNumber();
             }
         }
@@ -499,15 +499,6 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
             return highest;
         }
         return floors.isEmpty() ? null : floors.getFirst().floorNumber();
-    }
-
-    private boolean hasFloorData(CampaignSheet.FloorView floor) {
-        return floor.completed()
-                || floor.bossQuestXp() > 0
-                || floor.floorScore() > 0
-                || (floor.notes() != null && !floor.notes().isBlank())
-                || !floor.attempts().isEmpty()
-                || !floor.achievements().isEmpty();
     }
 
     private int indexOfFloor(List<CampaignSheet.FloorView> floors, Integer floorNumber) {

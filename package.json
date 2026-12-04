@@ -1,7 +1,7 @@
 {
   "name": "unstoppable-campaign-sheet",
   "private": true,
-  "version": "2.0.5",
+  "version": "2.1.0",
   "description": "Frontend helper tests for the Unstoppable campaign sheet",
   "scripts": {
     "test": "vitest run",
@@ -97,7 +97,7 @@
       "workbox-routing": "7.4.1",
       "workbox-strategies": "7.4.1"
     },
-    "hash": "a444b0fb5b1bfcb2487311752f091a0f1c70753acee0efee4fb53f5b9a1e06b9"
+    "hash": "c45adf7e68ba496de7cb900e2a8c12a42f5ec3b555543fac95668a622b9f07cc"
   },
   "type": "module",
   "overrides": {
@@ -172,6 +172,7 @@
     "@vaadin/vertical-layout": "25.3.5",
     "@vaadin/virtual-list": "25.3.5",
     "date-fns": "$date-fns",
+    "dompurify": "3.5.1",
     "lit": "$lit",
     "react": "$react",
     "react-dom": "$react-dom",

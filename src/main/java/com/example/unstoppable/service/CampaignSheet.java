@@ -69,6 +69,16 @@ public record CampaignSheet(
             String notes,
             List<AttemptView> attempts,
             List<AchievementView> achievements) {
+
+        /** True when the floor has anything a player has entered or logged. */
+        public boolean hasData() {
+            return completed
+                    || bossQuestXp > 0
+                    || floorScore > 0
+                    || (notes != null && !notes.isBlank())
+                    || (attempts != null && !attempts.isEmpty())
+                    || (achievements != null && !achievements.isEmpty());
+        }
     }
 
     public record AttemptView(

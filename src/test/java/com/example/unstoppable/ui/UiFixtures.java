@@ -91,6 +91,32 @@ public final class UiFixtures {
                 rich.purchases(), rich.totals());
     }
 
+    public static CampaignSheet richSheetWithSevenFloors(AccessRole role) {
+        CampaignSheet rich = richSheet(role);
+        List<CampaignSheet.FloorView> floors = new java.util.ArrayList<>(rich.floors());
+        while (floors.size() < 7) {
+            int number = floors.size() + 1;
+            floors.add(new CampaignSheet.FloorView(
+                    number, 0, 0, 0, false, null,
+                    number == 5 ? "scouted the fifth floor" : null,
+                    List.of(), List.of()));
+        }
+        return new CampaignSheet(rich.id(), rich.partyName(), rich.difficulty(),
+                rich.playerMode(), rich.status(), role, rich.players(),
+                List.copyOf(floors), rich.purchases(), rich.totals());
+    }
+
+    public static CampaignSheet blankSheetWithNineFloors(AccessRole role) {
+        CampaignSheet empty = emptySheet(role);
+        List<CampaignSheet.FloorView> floors = java.util.stream.IntStream.rangeClosed(1, 9)
+                .mapToObj(number -> new CampaignSheet.FloorView(
+                        number, 0, 0, 0, false, null, null, List.of(), List.of()))
+                .toList();
+        return new CampaignSheet(empty.id(), empty.partyName(), empty.difficulty(),
+                empty.playerMode(), empty.status(), role, empty.players(),
+                floors, empty.purchases(), empty.totals());
+    }
+
     public static CampaignSheet completedSheet(AccessRole role) {
         CampaignSheet rich = richSheet(role);
         return new CampaignSheet(rich.id(), rich.partyName(), rich.difficulty(),

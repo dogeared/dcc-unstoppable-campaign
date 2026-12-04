@@ -18,6 +18,9 @@ Flyway, and Keycloak (OIDC).
 
 - **Read view** mirrors Side A of the paper sheet: floor grid, party row,
   player blocks, deck lists, achievements, purchases, and every logged attempt.
+  On a phone the floor grid becomes collapsible groups of three floors
+  (*Floors 1 - 3*, *Floors 4 - 6*, ...) so row labels stay visible and the
+  sheet never needs horizontal scrolling.
 - **Editor** is split into tabs so it works on a phone: party, players, deck
   lists, floors, achievements, purchases, and sharing.
 - **Derived totals** are computed, never typed:
@@ -175,7 +178,7 @@ mvn -Pproduction package
 ```
 
 The production profile builds the Vaadin frontend bundle. The resulting jar is
-`target/unstoppable-2.0.5.jar`.
+`target/unstoppable-2.1.0.jar`.
 
 The Docker image is a two-stage build (Maven build, then Temurin 21 JRE):
 
