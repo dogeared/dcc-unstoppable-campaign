@@ -50,7 +50,8 @@ import static org.mockito.Mockito.when;
         CampaignListView.class,
         NewCampaignView.class,
         JoinView.class,
-        CampaignSheetView.class
+        CampaignSheetView.class,
+        InstallView.class
 })
 class UiViewsTest extends SpringBrowserlessTest {
 
@@ -493,5 +494,38 @@ class UiViewsTest extends SpringBrowserlessTest {
         test(signOut).click();
 
         verify(authenticationContext).logout();
+    }
+
+    @Test
+    void installViewExplainsEveryPlatformAndOfflineScope() {
+        navigate(InstallView.class);
+
+        assertEquals("Install the app", find(H1.class).first().getText());
+        assertTrue(find(H2.class).all().stream()
+                .anyMatch(heading -> "iPhone and iPad".equals(heading.getText())));
+        assertTrue(find(H2.class).all().stream()
+                .anyMatch(heading -> "Android".equals(heading.getText())));
+        assertTrue(find(H2.class).all().stream()
+                .anyMatch(heading -> "Desktop".equals(heading.getText())));
+        assertTrue(find(H2.class).all().stream()
+                .anyMatch(heading -> "What works offline".equals(heading.getText())));
+        assertTrue(find(NativeButton.class).all().stream()
+                .anyMatch(button -> "Install now".equals(button.getText())));
+        assertTrue(find(com.vaadin.flow.component.html.ListItem.class).all().stream()
+                .anyMatch(item -> item.getText().contains("Record floor boss")));
+    }
+
+    @Test
+    void installBannerOffersInstallStepsAndDismissal() {
+        InstallBanner banner = new InstallBanner();
+
+        assertEquals(InstallBanner.ID, banner.getId().orElseThrow());
+        assertTrue(banner.getClassNames().contains("install-banner"));
+        assertTrue(find(NativeButton.class, banner).all().stream()
+                .anyMatch(button -> "Install".equals(button.getText())));
+        assertTrue(find(NativeButton.class, banner).all().stream()
+                .anyMatch(button -> "Not now".equals(button.getText())));
+        assertTrue(find(com.vaadin.flow.router.RouterLink.class, banner).all().stream()
+                .anyMatch(link -> "How to install".equals(link.getText())));
     }
 }

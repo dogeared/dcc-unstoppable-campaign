@@ -21,6 +21,7 @@ public class MainLayout extends AppLayout {
 
     private final Div contentArea = new Div();
     private final AppFooter footer = new AppFooter();
+    private final InstallBanner installBanner = new InstallBanner();
 
     public MainLayout(CurrentUser currentUser, AuthenticationContext authenticationContext) {
         addClassName("app-shell");
@@ -48,6 +49,7 @@ public class MainLayout extends AppLayout {
     @Override
     public void showRouterLayoutContent(HasElement content) {
         contentArea.removeAll();
+        contentArea.add(installBanner);
         if (content instanceof Component component) {
             Div view = new Div(component);
             view.addClassName("app-content-view");
@@ -74,6 +76,7 @@ public class MainLayout extends AppLayout {
         nav.addClassName("app-nav");
         nav.add(link("Campaigns", VaadinIcon.MAP_MARKER, CampaignListView.class, "nav-link"));
         nav.add(link("New campaign", VaadinIcon.PLUS, NewCampaignView.class, "nav-link"));
+        nav.add(link("Install app", VaadinIcon.MOBILE, InstallView.class, "nav-link"));
         return nav;
     }
 
@@ -122,6 +125,7 @@ public class MainLayout extends AppLayout {
         nav.addClassName("drawer-nav");
         nav.add(link("Campaigns", VaadinIcon.MAP_MARKER, CampaignListView.class, "drawer-link"));
         nav.add(link("New campaign", VaadinIcon.PLUS, NewCampaignView.class, "drawer-link"));
+        nav.add(link("Install app", VaadinIcon.MOBILE, InstallView.class, "drawer-link"));
 
         NativeButton signOut = new NativeButton("Sign out");
         Css.add(signOut, "btn", "btn-ghost", "drawer-signout");

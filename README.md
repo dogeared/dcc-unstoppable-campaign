@@ -37,8 +37,18 @@ Flyway, and Keycloak (OIDC).
   page carries Open Graph and Twitter metadata, and
   `/join/{token}/preview.png` renders the full campaign sheet as a PNG. Private,
   expired, and revoked links never produce a preview.
+- **Installable app** is a PWA. A dismissible banner offers one-tap install
+  where the browser supports it, and an **Install app** page has step-by-step
+  instructions for iPhone, Android, and desktop. Installed, it opens without
+  browser chrome.
+- **Offline session edits** let you keep playing when the connection drops.
+  Floor boss/quest XP and notes, attempts, and achievements are queued on the
+  device, and sync automatically when the browser is back online. Other sheet
+  data stays available read-only from the last cached copy.
 - **Auth** is Keycloak OIDC. The app stores the immutable Keycloak subject, so
-  renaming or re-emailing a user does not lose ownership.
+  renaming or re-emailing a user does not lose ownership. HTTP sessions live in
+  Postgres through Spring Session, so a deploy or container restart keeps you
+  signed in; Keycloak SSO and the app session both last 30 days.
 
 See [`docs/form-field-map.md`](docs/form-field-map.md) for the field-by-field
 mapping from the paper sheet and the rule semantics.
@@ -162,13 +172,34 @@ mvn -Pproduction package
 ```
 
 The production profile builds the Vaadin frontend bundle. The resulting jar is
-`target/unstoppable-1.3.0.jar`.
+`target/unstoppable-2.0.0.jar`.
 
 The Docker image is a two-stage build (Maven build, then Temurin 21 JRE):
 
 ```bash
 docker build -t unstoppable .
 ```
+
+## Install and offline use
+
+The PWA is configured by the `@PWA` annotation on `AppShell`. Vaadin generates
+`manifest.webmanifest`, `sw.js`, and the icon sizes from
+`src/main/resources/META-INF/resources/icons/icon.png`. The custom offline page
+is `src/main/resources/META-INF/resources/offline.html`; its script and
+stylesheet are listed in `offlineResources` so the service worker precaches
+them.
+
+Offline edits do not try to drive the Vaadin UI. Instead, the cached page in
+`src/main/resources/META-INF/resources/offline/` keeps the last sheet and a
+queue in `localStorage` under `unstoppable.offline.v1`, then posts to
+`/api/offline/sync` when the connection returns. Each queued operation carries
+a device-generated UUID, and `offline_operation` makes a retried sync
+idempotent. The JSON API is authenticated by the same session cookie and
+returns `401` rather than an HTML login redirect.
+
+The offline scope is intentionally limited to session actions: floor
+boss/quest XP plus notes, attempts, and achievements. Everything else is
+read-only until the app is online again.
 
 ## Continuous integration
 

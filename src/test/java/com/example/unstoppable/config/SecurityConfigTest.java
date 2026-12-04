@@ -33,4 +33,21 @@ class SecurityConfigTest {
         verify(http).oauth2Login(any());
         verify(http).with(any(), any());
     }
+
+    @Test
+    void offlineApiChainRequiresAuthenticationAndAnswersJson() throws Exception {
+        HttpSecurity http = mock(HttpSecurity.class,
+                withSettings().defaultAnswer(RETURNS_DEEP_STUBS));
+        DefaultSecurityFilterChain chain = mock(DefaultSecurityFilterChain.class);
+        when(http.build()).thenReturn(chain);
+
+        SecurityFilterChain result = new SecurityConfig()
+                .offlineApiSecurityFilterChain(http);
+
+        assertThat(result).isSameAs(chain);
+        verify(http).securityMatcher("/api/**");
+        verify(http).authorizeHttpRequests(any());
+        verify(http).csrf(any());
+        verify(http).exceptionHandling(any());
+    }
 }
