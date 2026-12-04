@@ -328,6 +328,24 @@ class UiViewsTest extends SpringBrowserlessTest {
                 "the last group starts again with its own row labels");
     }
 
+    @Test
+    void newCampaignOpensOnlyTheFirstFloorGroup() {
+        when(campaignService.load(any(), any()))
+                .thenReturn(UiFixtures.blankSheetWithNineFloors(AccessRole.VIEWER));
+
+        navigate(CampaignSheetView.class,
+                Map.of("campaignId", UiFixtures.CAMPAIGN_ID.toString()));
+
+        List<NativeDetails> groups = find(NativeDetails.class).all().stream()
+                .filter(details -> details.getClassNames().contains("floor-group"))
+                .toList();
+        assertEquals(3, groups.size());
+        assertTrue(groups.get(0).isOpen(),
+                "with no saved data the first group is the useful starting point");
+        assertFalse(groups.get(1).isOpen());
+        assertFalse(groups.get(2).isOpen());
+    }
+
     private static List<String> cellText(Div row) {
         return row.getChildren()
                 .map(cell -> (Div) cell)

@@ -106,6 +106,17 @@ public final class UiFixtures {
                 List.copyOf(floors), rich.purchases(), rich.totals());
     }
 
+    public static CampaignSheet blankSheetWithNineFloors(AccessRole role) {
+        CampaignSheet empty = emptySheet(role);
+        List<CampaignSheet.FloorView> floors = java.util.stream.IntStream.rangeClosed(1, 9)
+                .mapToObj(number -> new CampaignSheet.FloorView(
+                        number, 0, 0, 0, false, null, null, List.of(), List.of()))
+                .toList();
+        return new CampaignSheet(empty.id(), empty.partyName(), empty.difficulty(),
+                empty.playerMode(), empty.status(), role, empty.players(),
+                floors, empty.purchases(), empty.totals());
+    }
+
     public static CampaignSheet completedSheet(AccessRole role) {
         CampaignSheet rich = richSheet(role);
         return new CampaignSheet(rich.id(), rich.partyName(), rich.difficulty(),
