@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.5] - 2026-12-04
+
+### Changed
+
+- The home screen label is now **DCCU**. The custom PWA registry from 2.0.4 was
+  removed: launchers still truncated the long name, and a deliberately short
+  label is simpler and predictable on both Android and iOS.
+- The app icon now reads **DCC** on top with a centered **U** underneath, both
+  at the same size, instead of a large U with a small DCC below it.
+
 ## [2.0.4] - 2026-12-04
 
 ### Fixed
