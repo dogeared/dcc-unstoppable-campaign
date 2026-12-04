@@ -31,9 +31,12 @@ class LandingViewTest extends SpringBrowserlessTest {
 
     @Test
     void anonymousVisitorSeesLoginAndRegister() {
-        navigate(LandingView.class);
+        // Render the view directly instead of navigating to its route: the
+        // mocked router can keep the previous test's view when the route is
+        // already current, which hides the state this test is asserting on.
+        LandingView view = new LandingView(currentUser);
 
-        List<Anchor> anchors = find(Anchor.class).all().stream()
+        List<Anchor> anchors = find(Anchor.class, view).all().stream()
                 .filter(anchor -> anchor.getHref() != null
                         && anchor.getHref().startsWith("/oauth2/authorization/keycloak"))
                 .toList();
