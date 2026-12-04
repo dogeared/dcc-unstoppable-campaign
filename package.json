@@ -101,6 +101,7 @@
   },
   "type": "module",
   "overrides": {
+    "dompurify": "3.5.1",
     "@vaadin/a11y-base": "25.3.5",
     "@vaadin/accordion": "25.3.5",
     "@vaadin/app-layout": "25.3.5",
