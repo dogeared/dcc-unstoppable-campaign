@@ -32,14 +32,16 @@ public class CampaignSheetView extends VerticalLayout implements BeforeEnterObse
     private final CampaignService campaignService;
     private final InviteService inviteService;
     private final CurrentUser currentUser;
+    private final OfflineCache offlineCache;
 
     private UUID campaignId;
 
     public CampaignSheetView(CampaignService campaignService, InviteService inviteService,
-            CurrentUser currentUser) {
+            CurrentUser currentUser, OfflineCache offlineCache) {
         this.campaignService = campaignService;
         this.inviteService = inviteService;
         this.currentUser = currentUser;
+        this.offlineCache = offlineCache;
         setPadding(false);
         setSpacing(false);
         addClassName("page");
@@ -58,6 +60,7 @@ public class CampaignSheetView extends VerticalLayout implements BeforeEnterObse
         try {
             CampaignSheet sheet = campaignService.load(campaignId, currentUser.id());
             add(new CampaignSheetContent(sheet, inviteService, currentUser, false));
+            offlineCache.remember(sheet.id(), currentUser.id());
         } catch (CampaignNotFoundException | AccessDeniedException exception) {
             removeAll();
             renderProblem("This sheet is not available.",

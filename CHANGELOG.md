@@ -5,6 +5,27 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] - 2026-12-04
+
+### Added
+
+- Unstoppable is now an installable progressive web app. A dismissible banner
+  offers one-tap install where the browser supports it, and a new **Install
+  app** page walks through adding it to the home screen on iPhone, Android, and
+  desktop. Installed, the sheet opens without browser chrome.
+- Session edits work offline. The last sheet you opened is cached on the device,
+  and floor boss/quest XP plus notes, attempts, and achievements are queued
+  locally when there is no connection. Queued changes sync automatically when
+  the browser comes back online, with per-change retry feedback and a manual
+  **Sync now** action. Other sheet data is available read-only from the cache.
+- Offline sync is idempotent: the device generates an operation id before the
+  edit is queued, so a retry after a dropped response cannot apply a change
+  twice.
+- Sessions now live in Postgres through Spring Session JDBC. A deploy or
+  container restart no longer signs everyone out; the Keycloak login and the app
+  session both last 30 days. A release may still reset the open Vaadin page, but
+  it will not ask you to reauthenticate.
+
 ## [1.3.0] - 2026-12-04
 
 ### Changed

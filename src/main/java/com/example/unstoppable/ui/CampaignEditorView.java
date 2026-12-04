@@ -58,6 +58,7 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
     private final CampaignService campaignService;
     private final InviteService inviteService;
     private final CurrentUser currentUser;
+    private final OfflineCache offlineCache;
 
     private UUID campaignId;
     private CampaignSheet sheet;
@@ -67,10 +68,12 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
     private Integer savedFloorNumber;
 
     public CampaignEditorView(CampaignService campaignService,
-            InviteService inviteService, CurrentUser currentUser) {
+            InviteService inviteService, CurrentUser currentUser,
+            OfflineCache offlineCache) {
         this.campaignService = campaignService;
         this.inviteService = inviteService;
         this.currentUser = currentUser;
+        this.offlineCache = offlineCache;
         setPadding(false);
         setSpacing(false);
         addClassName("page");
@@ -94,6 +97,7 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
                 return;
             }
             render();
+            offlineCache.remember(sheet.id(), currentUser.id());
         } catch (CampaignNotFoundException | AccessDeniedException exception) {
             removeAll();
             renderProblem("This sheet is not available.",
@@ -132,6 +136,7 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
     private void reloadSheet() {
         sheet = campaignService.load(campaignId, currentUser.id());
         render();
+        offlineCache.remember(sheet.id(), currentUser.id());
     }
 
     private void render() {

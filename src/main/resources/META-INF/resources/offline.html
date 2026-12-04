@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <!-- The service worker serves this shell for any offline navigation, so
+         resolve its assets from the app root rather than the requested path. -->
+    <base href="/">
+    <meta name="theme-color" content="#241d15">
+    <title>Unstoppable — Offline</title>
+    <link rel="stylesheet" href="offline/offline.css">
+</head>
+<body>
+<header class="offline-header">
+    <div class="offline-brand">
+        <span class="brand-strong">un</span><span class="brand-light">stoppable</span>
+    </div>
+    <div class="offline-status" id="connection-status">
+        <span class="status-dot"></span>
+        <span id="connection-label">Checking connection…</span>
+    </div>
+</header>
+
+<main id="app" class="offline-main">
+    <section class="offline-loading">
+        <h1>Offline mode</h1>
+        <p>Loading the last sheet saved on this device…</p>
+    </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="offline/offline.js"></script>
+</body>
+</html>

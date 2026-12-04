@@ -18,6 +18,17 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+  # Sessions are persisted in Postgres by Spring Session JDBC. The Flyway
+  # migration owns the schema; do not let Spring Session create or drop it.
+  session:
+    timeout: 30d
+    jdbc:
+      initialize-schema: never
+      cleanup-cron: "0 */10 * * * *"
+      # Vaadin mutates its VaadinSession attribute in place, so waiting for a
+      # setAttribute call would miss UI and security state. Persist every
+      # request instead.
+      save-mode: always
 
 app:
   invite:
@@ -43,6 +54,8 @@ server:
       timeout: 30d
       cookie:
         max-age: 30d
+        http-only: true
+        same-site: lax
 
 vaadin:
   launch-browser: false

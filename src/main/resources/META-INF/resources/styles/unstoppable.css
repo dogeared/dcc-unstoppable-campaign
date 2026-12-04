@@ -1578,3 +1578,126 @@ vaadin-select-list-box::part(items) {
   left: -1000px;
   opacity: 0;
 }
+
+/* ---------------------------------------------------------- install prompt */
+
+.install-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  width: calc(100% - 2.5rem);
+  max-width: 1240px;
+  margin: 1rem auto 0;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--u-gold-line);
+  border-left: 4px solid var(--u-gold);
+  border-radius: 4px;
+  background:
+    linear-gradient(90deg, var(--u-gold-soft), transparent 55%),
+    var(--u-surface);
+  box-shadow: 0 14px 30px -22px #000;
+}
+
+.install-banner.is-visible {
+  display: flex;
+}
+
+.install-banner-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.install-banner-title {
+  color: var(--u-ink);
+  font-family: var(--u-condensed);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.install-banner-detail {
+  color: var(--u-muted);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.install-banner-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.install-banner .btn {
+  padding: 0.5rem 0.85rem;
+  font-size: 0.76rem;
+}
+
+/* ------------------------------------------------------------ install page */
+
+.install-page .install-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding: 1.2rem 1.35rem;
+  border: 1px solid var(--u-line);
+  border-radius: 5px;
+  background: linear-gradient(180deg, rgba(27, 37, 45, 0.9), rgba(20, 28, 35, 0.9));
+  box-shadow: 0 18px 38px -30px #000;
+}
+
+.install-page .install-card h2 {
+  color: var(--u-gold);
+  font-size: 1.05rem;
+}
+
+.install-page .install-card p {
+  max-width: 70ch;
+}
+
+.install-page .install-card ol {
+  margin: 0;
+  padding-left: 1.3rem;
+  color: var(--u-muted);
+  line-height: 1.65;
+}
+
+.install-page .install-card li {
+  margin: 0.2rem 0;
+}
+
+.install-browser {
+  align-self: flex-start;
+  border: 1px solid var(--u-line-strong);
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  color: var(--u-faint);
+  font-family: var(--u-condensed);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.install-card-action {
+  border-color: var(--u-gold-line);
+}
+
+.install-card-action .btn {
+  align-self: flex-start;
+}
+
+.install-fallback {
+  color: var(--u-gold);
+  font-size: 0.86rem;
+}
+
+@media (max-width: 620px) {
+  .install-banner-actions .btn {
+    flex: 1 1 auto;
+  }
+}
