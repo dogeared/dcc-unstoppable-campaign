@@ -19,11 +19,20 @@ import jakarta.annotation.security.PermitAll;
  * Platform-specific instructions for adding the app to a phone, tablet, or
  * desktop home screen. Linked from the nav, the install banner, and the
  * drawer so people can find it later.
+ *
+ * <p>The one-tap install prompt only exists in Chromium browsers, so this page
+ * is the documented fallback everywhere else. {@code refreshInstallUi} hides
+ * the button when the current browser cannot prompt and tags the matching
+ * platform card.
  */
 @PermitAll
 @PageTitle("Install app")
 @Route(value = "install", layout = MainLayout.class)
 public class InstallView extends VerticalLayout {
+
+    public static final String IOS_PLATFORM = "ios";
+    public static final String ANDROID_PLATFORM = "android";
+    public static final String DESKTOP_PLATFORM = "desktop";
 
     public InstallView() {
         setPadding(false);
@@ -33,19 +42,33 @@ public class InstallView extends VerticalLayout {
 
         add(head());
         add(installNow());
-        add(platform("iPhone and iPad", "Safari",
+        add(platform(IOS_PLATFORM, "iPhone and iPad", "Safari",
+                "Open Unstoppable in Safari. On iOS only Safari can add a site to "
+                        + "the home screen; Chrome and Firefox cannot.",
                 "Tap the Share button.",
                 "Scroll down and choose Add to Home Screen.",
-                "Tap Add. Unstoppable appears on your home screen like an app."));
-        add(platform("Android", "Chrome",
-                "Open the browser menu (three dots).",
+                "Keep Open as Web App turned on. It is on by default; with it off "
+                        + "the icon just bookmarks the page and opens inside Safari "
+                        + "with the browser bars.",
+                "Tap Add. Unstoppable appears on your home screen like an app.")
+                .withNote("iOS 16 and earlier have no Open as Web App switch; the "
+                        + "home screen icon always opens as a web app there."));
+        add(platform(ANDROID_PLATFORM, "Android", "Chrome, Edge, Samsung Internet",
+                "Open Unstoppable in Chrome or another Chromium browser.",
+                "Tap Install when the browser offers it, or open the browser menu "
+                        + "(three dots).",
                 "Choose Install app or Add to Home screen.",
                 "Confirm the name and tap Install or Add."));
-        add(platform("Desktop", "Chrome or Edge",
+        add(platform(DESKTOP_PLATFORM, "Desktop", "Chrome or Edge",
                 "Look for the install icon in the address bar.",
                 "Or open the browser menu and choose Install Unstoppable.",
-                "Confirm to open the sheet in its own window."));
+                "Confirm to open the sheet in its own window.")
+                .withNote("Firefox and Safari on desktop do not support installing "
+                        + "web apps; there the sheet stays a normal browser tab."));
         add(offlineNotes());
+
+        addAttachListener(event -> event.getUI().getPage().executeJs(
+                "window.Unstoppable.refreshInstallUi()"));
     }
 
     private static Div head() {
@@ -76,10 +99,17 @@ public class InstallView extends VerticalLayout {
         Div copy = new Div();
         copy.addClassName("install-card-copy");
         copy.add(new H2("Install on this device"));
-        copy.add(new Paragraph("If your browser supports one-tap install, use the "
-                + "button. Otherwise follow the steps for your device below."));
+        copy.add(new Paragraph("The one-tap install button needs a Chromium "
+                + "browser: Chrome, Edge or Samsung Internet. Safari and Firefox "
+                + "do not offer it, so use the steps for your device below."));
+
+        Paragraph supportNote = new Paragraph("Checking whether this browser can "
+                + "install Unstoppable in one tap...");
+        supportNote.setId("install-support-note");
+        supportNote.addClassName("install-support");
 
         NativeButton install = new NativeButton("Install now");
+        install.getElement().setAttribute("data-install-prompt", "true");
         Css.add(install, "btn", "btn-primary");
         install.addClickListener(event -> {
             UI ui = UI.getCurrent();
@@ -100,24 +130,12 @@ public class InstallView extends VerticalLayout {
         fallback.addClassName("install-fallback");
         fallback.setVisible(false);
 
-        card.add(copy, install, fallback);
+        card.add(copy, supportNote, install, fallback);
         return card;
     }
 
-    private static Div platform(String title, String browser, String... steps) {
-        Div card = new Div();
-        card.addClassName("install-card");
-        H2 heading = new H2(title);
-        Span label = new Span(browser);
-        label.addClassName("install-browser");
-        card.add(heading, label);
-
-        OrderedList list = new OrderedList();
-        for (String step : steps) {
-            list.add(new ListItem(step));
-        }
-        card.add(list);
-        return card;
+    private static PlatformCard platform(String key, String title, String browser, String... steps) {
+        return new PlatformCard(key, title, browser, steps);
     }
 
     private static Div offlineNotes() {
@@ -133,5 +151,38 @@ public class InstallView extends VerticalLayout {
                 + "when the connection returns. The rest of the sheet stays "
                 + "read-only until you are back online."));
         return card;
+    }
+
+    private static final class PlatformCard extends Div {
+
+        private PlatformCard(String key, String title, String browser, String... steps) {
+            addClassName("install-card");
+            getElement().setAttribute("data-install-platform", key);
+
+            Div top = new Div();
+            top.addClassName("install-card-top");
+            top.add(new H2(title));
+
+            Span device = new Span("Your device");
+            device.addClassName("install-this-device");
+            top.add(device);
+
+            Span label = new Span(browser);
+            label.addClassName("install-browser");
+            add(top, label);
+
+            OrderedList list = new OrderedList();
+            for (String step : steps) {
+                list.add(new ListItem(step));
+            }
+            add(list);
+        }
+
+        private PlatformCard withNote(String note) {
+            Paragraph paragraph = new Paragraph(note);
+            paragraph.addClassName("install-note");
+            add(paragraph);
+            return this;
+        }
     }
 }

@@ -1638,6 +1638,19 @@ vaadin-select-list-box::part(items) {
   font-size: 0.76rem;
 }
 
+/*
+ * beforeinstallprompt only exists in Chromium browsers, so the one-tap button
+ * stays hidden until the browser-side helper confirms it can install. On iOS
+ * the banner offers the manual steps instead of a button that cannot work.
+ */
+.install-banner .install-banner-install {
+  display: none;
+}
+
+.install-banner.can-prompt-install .install-banner-install {
+  display: inline-flex;
+}
+
 /* ------------------------------------------------------------ install page */
 
 .install-page .install-card {
@@ -1681,6 +1694,53 @@ vaadin-select-list-box::part(items) {
   font-size: 0.7rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+
+.install-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+/*
+ * The "Your device" chip and the accent border are set by
+ * window.Unstoppable.refreshInstallUi once it knows the platform.
+ */
+.install-this-device {
+  display: none;
+  border: 1px solid var(--u-gold-line);
+  border-radius: 999px;
+  padding: 0.1rem 0.6rem;
+  color: var(--u-gold);
+  font-family: var(--u-condensed);
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.install-page .install-card.is-this-device {
+  border-color: var(--u-gold-line);
+}
+
+.install-page .install-card.is-this-device .install-this-device {
+  display: inline-flex;
+}
+
+.install-support {
+  color: var(--u-muted);
+  font-size: 0.86rem;
+}
+
+.install-support.install-support-manual {
+  color: var(--u-gold);
+}
+
+.install-page .install-card .install-note {
+  color: var(--u-faint);
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 .install-card-action {
