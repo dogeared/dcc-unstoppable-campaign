@@ -329,6 +329,24 @@ class UiViewsTest extends SpringBrowserlessTest {
     }
 
     @Test
+    void sheetViewIgnoresHiddenFloorDataWhenChoosingOpenGroup() {
+        when(campaignService.load(any(), any()))
+                .thenReturn(UiFixtures.richSheetWithSevenFloorsHiddenData(AccessRole.VIEWER));
+
+        navigate(CampaignSheetView.class,
+                Map.of("campaignId", UiFixtures.CAMPAIGN_ID.toString()));
+
+        List<NativeDetails> groups = find(NativeDetails.class).all().stream()
+                .filter(details -> details.getClassNames().contains("floor-group"))
+                .toList();
+        assertTrue(groups.get(0).isOpen(),
+                "notes and zero-XP achievements are not shown in the floor table");
+        assertFalse(groups.get(1).isOpen(),
+                "a floor whose score and defeats are both zero should not force its group open");
+        assertFalse(groups.get(2).isOpen());
+    }
+
+    @Test
     void newCampaignOpensOnlyTheFirstFloorGroup() {
         when(campaignService.load(any(), any()))
                 .thenReturn(UiFixtures.blankSheetWithNineFloors(AccessRole.VIEWER));

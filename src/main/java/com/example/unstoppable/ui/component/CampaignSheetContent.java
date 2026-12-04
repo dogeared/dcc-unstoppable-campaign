@@ -237,13 +237,14 @@ public class CampaignSheetContent extends Div {
     }
 
     /**
-     * Opens the last group with saved data, matching the editor's floor tab.
-     * Before anything is entered, the first group is open instead.
+     * Opens the last group whose floor table shows data, matching the editor's
+     * floor tab. Hidden notes or zero-XP achievements do not count, and before
+     * anything is entered the first group is open instead.
      */
     private static int preferredFloorGroup(List<CampaignSheet.FloorView> floors) {
         int group = 0;
         for (int index = 0; index < floors.size(); index++) {
-            if (floors.get(index).hasData()) {
+            if (floors.get(index).hasDisplayedData()) {
                 group = index / FLOORS_PER_GROUP;
             }
         }

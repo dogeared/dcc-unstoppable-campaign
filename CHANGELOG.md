@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.1] - 2026-12-04
+
+### Fixed
+
+- The mobile floor section could open an empty group when a later floor had
+  notes or a zero-XP achievement. The sheet's floor groups only show score,
+  defeats, and completion, so those are now the only signals used to choose the
+  open group. A campaign with data on floors 1-3 now opens only **Floors 1 - 3**
+  even if floors 7-9 have editor-only notes.
+
 ## [2.1.0] - 2026-12-04
 
 ### Changed

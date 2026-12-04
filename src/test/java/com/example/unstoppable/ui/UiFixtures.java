@@ -97,10 +97,22 @@ public final class UiFixtures {
         while (floors.size() < 7) {
             int number = floors.size() + 1;
             floors.add(new CampaignSheet.FloorView(
-                    number, 0, 0, 0, false, null,
-                    number == 5 ? "scouted the fifth floor" : null,
+                    number, number == 5 ? 9 : 0, 0, 0, false, null, null,
                     List.of(), List.of()));
         }
+        return new CampaignSheet(rich.id(), rich.partyName(), rich.difficulty(),
+                rich.playerMode(), rich.status(), role, rich.players(),
+                List.copyOf(floors), rich.purchases(), rich.totals());
+    }
+
+    public static CampaignSheet richSheetWithSevenFloorsHiddenData(AccessRole role) {
+        CampaignSheet rich = richSheetWithSevenFloors(role);
+        List<CampaignSheet.FloorView> floors = new java.util.ArrayList<>(rich.floors());
+        CampaignSheet.AchievementView zeroXp = new CampaignSheet.AchievementView(
+                UUID.randomUUID(), 5, "Zero XP note", 0, LocalDate.of(2026, 1, 4));
+        floors.set(4, new CampaignSheet.FloorView(
+                5, 0, 0, 0, false, null, "scouted the fifth floor",
+                List.of(), List.of(zeroXp)));
         return new CampaignSheet(rich.id(), rich.partyName(), rich.difficulty(),
                 rich.playerMode(), rich.status(), role, rich.players(),
                 List.copyOf(floors), rich.purchases(), rich.totals());
