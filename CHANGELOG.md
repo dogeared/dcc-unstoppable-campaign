@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.4] - 2026-12-04
+
+### Fixed
+
+- The home screen icon is now labelled **DCC Unstoppable** instead of
+  **Unstoppable**, so the campaign sheet is not confused with the original
+  Unstoppable game. Vaadin truncates a PWA short name to 12 characters, so a
+  custom PWA registry preserves the full label in both the web manifest
+  (`short_name`, used by Android launchers) and `apple-mobile-web-app-title`
+  (used by iOS).
+
 ## [2.0.3] - 2026-12-04
 
 ### Fixed
