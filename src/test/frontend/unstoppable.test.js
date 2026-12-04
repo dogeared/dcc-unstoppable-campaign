@@ -278,4 +278,66 @@ describe("install helpers", () => {
     vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)", maxTouchPoints: 0 });
     expect(window.Unstoppable.installPlatform()).toBe("desktop");
   });
+
+  it("derives install support from the platform and the captured prompt", () => {
+    vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)" });
+
+    const support = window.Unstoppable.installSupport();
+
+    expect(support.platform).toBe("ios");
+    expect(support.canPrompt).toBe(window.Unstoppable.canPromptInstall());
+    expect(support.manualOnly).toBe(!support.canPrompt);
+  });
+
+  it("explains why the one-tap button is missing", () => {
+    expect(window.Unstoppable.installSupportNote({ platform: "ios", canPrompt: false }))
+      .toContain("Open as Web App");
+    expect(window.Unstoppable.installSupportNote({ platform: "android", canPrompt: false }))
+      .toContain("browser menu");
+    expect(window.Unstoppable.installSupportNote({ platform: "android", canPrompt: true }))
+      .toContain("one tap");
+  });
+
+  it("hides the one-tap button on a browser that cannot prompt", () => {
+    vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)" });
+    document.body.innerHTML =
+      '<div id="install-banner"></div>' +
+      '<button data-install-prompt>Install now</button>' +
+      '<p id="install-support-note"></p>' +
+      '<div data-install-platform="ios"></div>' +
+      '<div data-install-platform="android"></div>';
+
+    window.Unstoppable.refreshInstallUi();
+
+    expect(document.querySelector("[data-install-prompt]").hidden).toBe(true);
+    expect(document.getElementById("install-banner").classList.contains("can-prompt-install")).toBe(false);
+    expect(document.getElementById("install-support-note").textContent).toContain("Open as Web App");
+    expect(document.querySelector('[data-install-platform="ios"]').classList.contains("is-this-device")).toBe(true);
+    expect(document.querySelector('[data-install-platform="android"]').classList.contains("is-this-device")).toBe(false);
+
+    document.body.innerHTML = "";
+  });
+
+  it("shows the one-tap button on a browser that can prompt", () => {
+    vi.stubGlobal("navigator", { userAgent: "Mozilla/5.0 (Linux; Android 14)" });
+    document.body.innerHTML =
+      '<div id="install-banner"></div>' +
+      '<button data-install-prompt>Install now</button>' +
+      '<p id="install-support-note"></p>' +
+      '<div data-install-platform="android"></div>';
+
+    const support = window.Unstoppable.refreshInstallUi({
+      platform: "android",
+      canPrompt: true,
+      manualOnly: false
+    });
+
+    expect(support.platform).toBe("android");
+    expect(document.querySelector("[data-install-prompt]").hidden).toBe(false);
+    expect(document.getElementById("install-banner").classList.contains("can-prompt-install")).toBe(true);
+    expect(document.getElementById("install-support-note").textContent).toContain("one tap");
+    expect(document.querySelector('[data-install-platform="android"]').classList.contains("is-this-device")).toBe(true);
+
+    document.body.innerHTML = "";
+  });
 });

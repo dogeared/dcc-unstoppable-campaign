@@ -516,6 +516,48 @@ class UiViewsTest extends SpringBrowserlessTest {
     }
 
     @Test
+    void installViewDocumentsTheIosOpenAsWebAppSwitch() {
+        navigate(InstallView.class);
+
+        List<com.vaadin.flow.component.html.ListItem> steps =
+                find(com.vaadin.flow.component.html.ListItem.class).all();
+        assertTrue(steps.stream()
+                        .anyMatch(step -> step.getText().contains("Open as Web App")
+                                && step.getText().contains("on by default")),
+                "iOS needs the Keep Open as Web App instruction");
+        assertTrue(steps.stream()
+                        .anyMatch(step -> step.getText().contains("only Safari")),
+                "iOS installs only work from Safari");
+        assertTrue(find(com.vaadin.flow.component.html.Paragraph.class).all().stream()
+                        .anyMatch(paragraph -> paragraph.getText().contains("iOS 16 and earlier")),
+                "older iOS versions have no Open as Web App switch");
+    }
+
+    @Test
+    void installViewMarksTheDeviceAndThePromptButtonForTheBrowserHelper() {
+        navigate(InstallView.class);
+
+        List<Div> cards = find(Div.class).all().stream()
+                .filter(card -> card.getElement().hasAttribute("data-install-platform"))
+                .toList();
+        assertEquals(List.of(InstallView.IOS_PLATFORM, InstallView.ANDROID_PLATFORM,
+                        InstallView.DESKTOP_PLATFORM),
+                cards.stream()
+                        .map(card -> card.getElement().getAttribute("data-install-platform"))
+                        .toList());
+
+        assertTrue(find(NativeButton.class).all().stream()
+                        .anyMatch(button -> button.getElement().hasAttribute("data-install-prompt")),
+                "the browser helper hides the Install now button when it cannot prompt");
+        assertTrue(find(com.vaadin.flow.component.html.Paragraph.class).all().stream()
+                .anyMatch(paragraph -> "install-support-note".equals(paragraph.getId().orElse(null))),
+                "the browser helper writes the support note into this paragraph");
+        assertTrue(find(com.vaadin.flow.component.html.Span.class).all().stream()
+                        .anyMatch(span -> span.getClassNames().contains("install-this-device")),
+                "each platform card carries a Your device chip");
+    }
+
+    @Test
     void installBannerOffersInstallStepsAndDismissal() {
         InstallBanner banner = new InstallBanner();
 

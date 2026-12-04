@@ -175,7 +175,7 @@ mvn -Pproduction package
 ```
 
 The production profile builds the Vaadin frontend bundle. The resulting jar is
-`target/unstoppable-2.0.2.jar`.
+`target/unstoppable-2.0.3.jar`.
 
 The Docker image is a two-stage build (Maven build, then Temurin 21 JRE):
 
@@ -191,6 +191,16 @@ The PWA is configured by the `@PWA` annotation on `AppShell`. Vaadin generates
 is `src/main/resources/META-INF/resources/offline.html`; its script and
 stylesheet are listed in `offlineResources` so the service worker precaches
 them.
+
+Install support is detected in the browser. `beforeinstallprompt` is the only
+reliable signal that a one-tap install is possible, and only Chromium browsers
+(Chrome, Edge, Samsung Internet) fire it. Safari and Firefox never do, so the
+app hides the one-tap button there and points at the manual steps instead; the
+matching platform card is marked **Your device**. On iPhone and iPad, install
+from **Share → Add to Home Screen** and leave **Open as Web App** on. It is on by
+default, and with it off the icon only bookmarks the page and opens inside
+Safari with the browser bars. iOS 16 and earlier have no such switch; their home
+screen icons always open as a web app.
 
 Offline edits do not try to drive the Vaadin UI. Instead, the cached page in
 `src/main/resources/META-INF/resources/offline/` keeps the last sheet and a

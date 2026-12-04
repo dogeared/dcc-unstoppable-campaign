@@ -5,6 +5,22 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.3] - 2026-12-04
+
+### Fixed
+
+- The install UI now detects whether the current browser can actually install
+  the app. `beforeinstallprompt` is the only reliable installability signal and
+  only Chromium browsers fire it, so Safari and Firefox no longer show a
+  one-tap **Install** button that does nothing. Those browsers get a short note
+  and the manual steps instead, and the card for the current device is
+  highlighted.
+- The iPhone and iPad instructions now cover the **Open as Web App** switch.
+  It is on by default and should stay on: with it off the home screen icon only
+  bookmarks the page and opens inside Safari with the browser bars. iOS 16 and
+  earlier have no such switch, and their home screen icons always open as a web
+  app.
+
 ## [2.0.2] - 2026-12-04
 
 ### Fixed

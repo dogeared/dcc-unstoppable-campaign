@@ -155,6 +155,70 @@ window.Unstoppable = window.Unstoppable || {};
   };
 
   /*
+   * Only Chromium browsers (Chrome, Edge, Samsung Internet) fire
+   * beforeinstallprompt, so only they can offer the one-tap install button.
+   * Safari and Firefox never do: on iPhone and iPad the Share > Add to Home
+   * Screen route is the only way to install, and it has to be done by hand.
+   * The prompt is also the only reliable installability signal we get, so
+   * "no prompt" means "show the manual steps".
+   */
+  window.Unstoppable.installSupport = function () {
+    var canPrompt = window.Unstoppable.canPromptInstall();
+    return {
+      platform: window.Unstoppable.installPlatform(),
+      canPrompt: canPrompt,
+      manualOnly: !canPrompt
+    };
+  };
+
+  window.Unstoppable.installSupportNote = function (support) {
+    if (support.canPrompt) {
+      return "This browser can install Unstoppable in one tap.";
+    }
+    if (support.platform === "ios") {
+      return "Safari on iPhone and iPad has no install button. Add Unstoppable "
+        + "to the home screen from the Share menu, and keep Open as Web App on.";
+    }
+    return "This browser has no one-tap install. Add Unstoppable to your home "
+      + "screen from the browser menu.";
+  };
+
+  /*
+   * Points the install UI at the current browser: hides the one-tap button
+   * when the browser cannot prompt, explains why, and tags the card for this
+   * device. Safe to call repeatedly. The optional support argument exists for
+   * tests; callers normally pass nothing.
+   */
+  window.Unstoppable.refreshInstallUi = function (support) {
+    support = support || window.Unstoppable.installSupport();
+    var standalone = window.Unstoppable.isStandalone();
+
+    var banner = document.getElementById("install-banner");
+    if (banner) {
+      banner.classList.toggle("can-prompt-install", support.canPrompt && !standalone);
+    }
+
+    var buttons = document.querySelectorAll("[data-install-prompt]");
+    for (var i = 0; i < buttons.length; i += 1) {
+      buttons[i].hidden = !support.canPrompt;
+    }
+
+    var note = document.getElementById("install-support-note");
+    if (note) {
+      note.textContent = window.Unstoppable.installSupportNote(support);
+      note.classList.toggle("install-support-manual", support.manualOnly);
+    }
+
+    var cards = document.querySelectorAll("[data-install-platform]");
+    for (var j = 0; j < cards.length; j += 1) {
+      cards[j].classList.toggle("is-this-device",
+        cards[j].getAttribute("data-install-platform") === support.platform);
+    }
+
+    return support;
+  };
+
+  /*
    * Shows the install banner only when the app is not already installed and
    * the person has not dismissed it. Called from Java after the banner mounts.
    */
@@ -166,15 +230,26 @@ window.Unstoppable = window.Unstoppable || {};
     var show = !window.Unstoppable.isStandalone() &&
       !window.Unstoppable.installDismissed();
     banner.classList.toggle("is-visible", show);
+    window.Unstoppable.refreshInstallUi();
     return show;
   };
 
   window.addEventListener("beforeinstallprompt", function (event) {
     event.preventDefault();
     deferredInstallPrompt = event;
+    window.Unstoppable.refreshInstallUi();
     if (typeof window.dispatchEvent === "function") {
       window.dispatchEvent(new CustomEvent("unstoppable-installable"));
     }
+  });
+
+  window.addEventListener("appinstalled", function () {
+    var banner = document.getElementById("install-banner");
+    if (banner) {
+      banner.classList.remove("is-visible");
+      banner.classList.remove("can-prompt-install");
+    }
+    window.Unstoppable.refreshInstallUi();
   });
 
   function legacyCopy(text) {
