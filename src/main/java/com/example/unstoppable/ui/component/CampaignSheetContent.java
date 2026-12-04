@@ -103,7 +103,9 @@ public class CampaignSheetContent extends Div {
         grid.addClassName("stat-grid");
         grid.add(statCard("Available XP", Integer.toString(sheet.totals().availableXp()),
                 "Spendable campaign XP", true));
-        grid.add(statCard("Final score", Integer.toString(sheet.totals().finalScore()),
+        String scoreLabel = sheet.status() == CampaignStatus.COMPLETED
+                ? "Final score" : "In-progress score";
+        grid.add(statCard(scoreLabel, Integer.toString(sheet.totals().finalScore()),
                 "Includes difficulty bonus", false));
         grid.add(statCard("Floor XP", Integer.toString(sheet.totals().floorScoreTotal()),
                 "Earned across all floors", false));

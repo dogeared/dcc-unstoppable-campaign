@@ -79,6 +79,18 @@ public final class UiFixtures {
                 List.of(floor1, floor2), List.of(purchase, second), totals());
     }
 
+    /** Floor 1 has data, floor 2 is empty, and floor 3 has data. */
+    public static CampaignSheet richSheetWithThirdFloor(AccessRole role) {
+        CampaignSheet rich = richSheet(role);
+        CampaignSheet.FloorView third = new CampaignSheet.FloorView(
+                3, 18, 0, 8, false, null, "scouted the stairs",
+                List.of(), List.of());
+        return new CampaignSheet(rich.id(), rich.partyName(), rich.difficulty(),
+                rich.playerMode(), rich.status(), role, rich.players(),
+                List.of(rich.floors().get(0), rich.floors().get(1), third),
+                rich.purchases(), rich.totals());
+    }
+
     public static CampaignSheet completedSheet(AccessRole role) {
         CampaignSheet rich = richSheet(role);
         return new CampaignSheet(rich.id(), rich.partyName(), rich.difficulty(),
