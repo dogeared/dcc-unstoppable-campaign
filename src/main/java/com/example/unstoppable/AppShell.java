@@ -20,7 +20,9 @@ import com.vaadin.flow.theme.lumo.Lumo;
  */
 @PWA(
         name = "Dungeon Crawler Carl: Unstoppable",
-        shortName = "Unstoppable",
+        // Shown under the home screen icon. DccPwaRegistry preserves the full
+        // value; Vaadin itself would truncate it to 12 characters.
+        shortName = "DCC Unstoppable",
         description = "Track floors, defeats, achievements, and benefits for your "
                 + "Dungeon Crawler Carl: Unstoppable campaign.",
         startPath = "/campaigns",
