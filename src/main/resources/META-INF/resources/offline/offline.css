@@ -4,6 +4,8 @@
  */
 
 :root {
+  color-scheme: dark;
+
   --u-bg: #080b0e;
   --u-surface: #141c23;
   --u-surface-2: #1b252d;
@@ -17,8 +19,66 @@
   --u-gold: #f0c033;
   --u-gold-soft: rgba(240, 192, 51, 0.14);
   --u-danger: #e5484d;
+
+  --u-page-red-glow: rgba(176, 30, 36, 0.24);
+  --u-page-gold-glow: rgba(240, 192, 51, 0.07);
+  --u-page-base: linear-gradient(180deg, #0a0e12 0%, var(--u-bg) 60%);
+  --u-header-bg: rgba(8, 11, 14, 0.82);
+  --u-card-bg: linear-gradient(180deg, rgba(27, 37, 45, 0.92), rgba(20, 28, 35, 0.92));
+  --u-card-shadow: 0 18px 38px rgba(0, 0, 0, 0.28);
+  --u-inset-bg: rgba(8, 11, 14, 0.45);
+  --u-panel-bg: rgba(8, 11, 14, 0.35);
+  --u-form-bg: rgba(8, 11, 14, 0.3);
+  --u-primary-bg: linear-gradient(180deg, #c3262c, var(--u-accent-deep));
+  --u-primary-ink: #fff4dc;
+  --u-toast-bg: rgba(20, 28, 35, 0.97);
+  --u-toast-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+  --u-track: rgba(141, 129, 108, 0.5);
+  --u-dot-halo: rgba(141, 129, 108, 0.18);
+  --u-online: #58c27d;
+  --u-online-halo: rgba(88, 194, 125, 0.2);
+  --u-toggle-bg: rgba(242, 233, 214, 0.06);
+
   --u-condensed: "Oswald", "Arial Narrow", sans-serif;
   --u-sans: "Barlow", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+/* Warm parchment chrome for light mode; the crimson and bronze stay put. */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --u-bg: #e6dfd0;
+  --u-surface: #fbf7ee;
+  --u-surface-2: #efe7d7;
+  --u-ink: #241d15;
+  --u-muted: #5c4f3d;
+  --u-faint: #6f624e;
+  --u-line: rgba(36, 29, 21, 0.14);
+  --u-line-strong: rgba(36, 29, 21, 0.3);
+  --u-accent: #9c1a20;
+  --u-accent-deep: #6d1014;
+  --u-gold: #7a5200;
+  --u-gold-soft: rgba(122, 82, 0, 0.1);
+  --u-danger: #b3262b;
+
+  --u-page-red-glow: rgba(156, 26, 32, 0.12);
+  --u-page-gold-glow: rgba(122, 82, 0, 0.08);
+  --u-page-base: linear-gradient(180deg, #f0e9db 0%, var(--u-bg) 60%);
+  --u-header-bg: rgba(251, 247, 238, 0.9);
+  --u-card-bg: linear-gradient(180deg, #fbf7ee, #f5eee1);
+  --u-card-shadow: 0 18px 38px rgba(36, 29, 21, 0.16);
+  --u-inset-bg: rgba(36, 29, 21, 0.05);
+  --u-panel-bg: rgba(36, 29, 21, 0.04);
+  --u-form-bg: rgba(36, 29, 21, 0.03);
+  --u-primary-bg: linear-gradient(180deg, #b3262b, var(--u-accent-deep));
+  --u-primary-ink: #fff7e8;
+  --u-toast-bg: rgba(251, 247, 238, 0.98);
+  --u-toast-shadow: 0 16px 38px rgba(36, 29, 21, 0.25);
+  --u-track: rgba(36, 29, 21, 0.22);
+  --u-dot-halo: rgba(36, 29, 21, 0.12);
+  --u-online: #2f8a4f;
+  --u-online-halo: rgba(47, 138, 79, 0.18);
+  --u-toggle-bg: rgba(36, 29, 21, 0.06);
 }
 
 *,
@@ -38,9 +98,9 @@ body {
   color: var(--u-ink);
   font-family: var(--u-sans);
   background:
-    radial-gradient(900px 460px at 100% -10%, rgba(176, 30, 36, 0.24), transparent 62%),
-    radial-gradient(760px 420px at -10% 0%, rgba(240, 192, 51, 0.07), transparent 58%),
-    linear-gradient(180deg, #0a0e12 0%, var(--u-bg) 60%);
+    radial-gradient(900px 460px at 100% -10%, var(--u-page-red-glow), transparent 62%),
+    radial-gradient(760px 420px at -10% 0%, var(--u-page-gold-glow), transparent 58%),
+    var(--u-page-base);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
@@ -52,7 +112,7 @@ body {
   gap: 16px;
   padding: 18px clamp(16px, 4vw, 40px);
   border-bottom: 1px solid var(--u-line);
-  background: rgba(8, 11, 14, 0.82);
+  background: var(--u-header-bg);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -74,6 +134,45 @@ body {
   color: var(--u-ink);
 }
 
+.offline-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/*
+ * The shared scripts/theme.js bootstrap handles the click and stamps
+ * data-theme on <html>, so CSS picks the icon for the mode to switch to.
+ */
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--u-line);
+  border-radius: 999px;
+  background: var(--u-toggle-bg);
+  color: var(--u-gold);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.theme-toggle:hover {
+  border-color: var(--u-gold);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--u-gold);
+  outline-offset: 2px;
+}
+
+html:not([data-theme="light"]) .theme-toggle-moon,
+html[data-theme="light"] .theme-toggle-sun {
+  display: none;
+}
+
 .offline-status {
   display: inline-flex;
   align-items: center;
@@ -91,12 +190,12 @@ body {
   height: 9px;
   border-radius: 50%;
   background: var(--u-faint);
-  box-shadow: 0 0 0 3px rgba(141, 129, 108, 0.18);
+  box-shadow: 0 0 0 3px var(--u-dot-halo);
 }
 
 .offline-status.is-online .status-dot {
-  background: #58c27d;
-  box-shadow: 0 0 0 3px rgba(88, 194, 125, 0.2);
+  background: var(--u-online);
+  box-shadow: 0 0 0 3px var(--u-online-halo);
 }
 
 .offline-status.is-offline .status-dot {
@@ -116,9 +215,9 @@ body {
 .offline-card {
   border: 1px solid var(--u-line);
   border-radius: 6px;
-  background: linear-gradient(180deg, rgba(27, 37, 45, 0.92), rgba(20, 28, 35, 0.92));
+  background: var(--u-card-bg);
   padding: clamp(16px, 2.4vw, 24px);
-  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.28);
+  box-shadow: var(--u-card-shadow);
 }
 
 .offline-card h1,
@@ -199,7 +298,7 @@ body {
   flex: 1 1 150px;
   border: 1px solid var(--u-line);
   border-radius: 4px;
-  background: rgba(8, 11, 14, 0.45);
+  background: var(--u-inset-bg);
   padding: 10px 14px;
 }
 
@@ -240,10 +339,10 @@ body {
 
 .offline-floor {
   border: 1px solid var(--u-line);
-  border-left: 3px solid rgba(141, 129, 108, 0.5);
+  border-left: 3px solid var(--u-track);
   border-radius: 4px;
   padding: 10px 14px;
-  background: rgba(8, 11, 14, 0.35);
+  background: var(--u-panel-bg);
 }
 
 .offline-floor.is-complete {
@@ -315,7 +414,7 @@ body {
   border: 1px solid var(--u-line);
   border-radius: 4px;
   padding: 10px 12px;
-  background: rgba(8, 11, 14, 0.35);
+  background: var(--u-panel-bg);
   font-size: 0.88rem;
 }
 
@@ -344,7 +443,7 @@ body {
   border: 1px solid var(--u-line);
   border-radius: 4px;
   padding: 14px;
-  background: rgba(8, 11, 14, 0.3);
+  background: var(--u-form-bg);
 }
 
 .offline-field {
@@ -409,8 +508,8 @@ body {
 
 .offline-button.is-primary {
   border-color: var(--u-accent);
-  background: linear-gradient(180deg, #c3262c, var(--u-accent-deep));
-  color: #fff4dc;
+  background: var(--u-primary-bg);
+  color: var(--u-primary-ink);
 }
 
 .offline-button.is-small {
@@ -432,9 +531,9 @@ body {
   padding: 11px 18px;
   border: 1px solid var(--u-gold);
   border-radius: 4px;
-  background: rgba(20, 28, 35, 0.97);
+  background: var(--u-toast-bg);
   color: var(--u-ink);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.45);
+  box-shadow: var(--u-toast-shadow);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.18s ease, transform 0.18s ease;
@@ -450,6 +549,11 @@ body {
   .offline-header {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .offline-actions {
+    width: 100%;
+    justify-content: space-between;
   }
 
   .offline-scores {
