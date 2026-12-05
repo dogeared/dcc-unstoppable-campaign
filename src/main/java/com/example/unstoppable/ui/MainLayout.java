@@ -89,8 +89,34 @@ public class MainLayout extends AppLayout {
         Css.add(signOut, "btn", "btn-ghost", "nav-signout");
         signOut.addClickListener(event -> authenticationContext.logout());
 
-        account.add(userChip(currentUser), signOut);
+        account.add(themeToggle(), userChip(currentUser), signOut);
         return account;
+    }
+
+    /*
+     * The toggle is a plain native button with no server-side listener. The
+     * shared bootstrap in scripts/theme.js handles the click, swaps data-theme,
+     * and remembers the choice, so changing themes never needs a round trip.
+     */
+    private static NativeButton themeToggle() {
+        NativeButton toggle = new NativeButton();
+        Css.add(toggle, "btn", "btn-ghost", "theme-toggle");
+        toggle.getElement().setAttribute("data-theme-toggle", "");
+        toggle.getElement().setAttribute("aria-label", "Toggle light and dark mode");
+        toggle.getElement().setAttribute("title", "Toggle light and dark mode");
+
+        Icon sun = VaadinIcon.SUN_O.create();
+        sun.addClassName("theme-toggle-icon");
+        sun.addClassName("theme-toggle-sun");
+        sun.getElement().setAttribute("aria-hidden", "true");
+
+        Icon moon = VaadinIcon.MOON_O.create();
+        moon.addClassName("theme-toggle-icon");
+        moon.addClassName("theme-toggle-moon");
+        moon.getElement().setAttribute("aria-hidden", "true");
+
+        toggle.add(sun, moon);
+        return toggle;
     }
 
     private static Div userChip(CurrentUser currentUser) {

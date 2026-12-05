@@ -6,8 +6,11 @@
     <!-- The service worker serves this shell for any offline navigation, so
          resolve its assets from the app root rather than the requested path. -->
     <base href="/">
-    <meta name="theme-color" content="#241d15">
+    <meta name="theme-color" content="#080b0e">
     <title>Unstoppable — Offline</title>
+    <!-- Run the shared theme bootstrap before the stylesheet paints so the
+         cached page uses the same light/dark choice as the app. -->
+    <script src="scripts/theme.js"></script>
     <link rel="stylesheet" href="offline/offline.css">
 </head>
 <body>
@@ -15,9 +18,16 @@
     <div class="offline-brand">
         <span class="brand-strong">un</span><span class="brand-light">stoppable</span>
     </div>
-    <div class="offline-status" id="connection-status">
-        <span class="status-dot"></span>
-        <span id="connection-label">Checking connection…</span>
+    <div class="offline-actions">
+        <button type="button" class="theme-toggle" data-theme-toggle
+                aria-label="Toggle light and dark mode" title="Toggle light and dark mode">
+            <span class="theme-toggle-icon theme-toggle-sun" aria-hidden="true">☀</span>
+            <span class="theme-toggle-icon theme-toggle-moon" aria-hidden="true">☾</span>
+        </button>
+        <div class="offline-status" id="connection-status">
+            <span class="status-dot"></span>
+            <span id="connection-label">Checking connection…</span>
+        </div>
     </div>
 </header>
 

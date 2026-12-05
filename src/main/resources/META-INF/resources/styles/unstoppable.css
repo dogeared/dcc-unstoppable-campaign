@@ -9,6 +9,8 @@
 /* ------------------------------------------------------------------ tokens */
 
 :root {
+  color-scheme: dark;
+
   --u-bg: #080b0e;
   --u-bg-2: #10161c;
   --u-surface: #141c23;
@@ -34,6 +36,55 @@
   --u-paper-2: #f1e8d4;
   --u-paper-ink: #241d15;
   --u-paper-line: rgba(36, 29, 21, 0.45);
+  --u-paper-edge: #ded0b0;
+  --u-paper-ring: rgba(240, 192, 51, 0.25);
+  --u-paper-shadow: 0 22px 55px rgba(0, 0, 0, 0.5);
+  --u-paper-panel: rgba(255, 255, 255, 0.16);
+
+  --u-header-bg: linear-gradient(180deg, rgba(13, 18, 23, 0.96), rgba(8, 11, 14, 0.9));
+  --u-header-shadow: 0 14px 28px -18px #000;
+  --u-brand-shadow: 0 1px 0 #000;
+  --u-hover: rgba(242, 233, 214, 0.06);
+  --u-avatar-bg: linear-gradient(180deg, #c22a30, var(--u-accent-deep));
+  --u-primary-bg: linear-gradient(180deg, #c22a30, #96171d);
+  --u-primary-bg-hover: linear-gradient(180deg, #d3353b, #a81b22);
+  --u-primary-ink: var(--u-paper-2);
+  --u-primary-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 8px 18px -12px #000;
+  --u-ghost-bg: rgba(240, 192, 51, 0.04);
+  --u-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --u-card-bg: linear-gradient(180deg, rgba(20, 28, 35, 0.98), rgba(10, 15, 19, 0.98));
+  --u-card-shadow: 0 16px 30px -24px #000;
+  --u-accent-card-glow: rgba(240, 192, 51, 0.12);
+  --u-mini-stat-bg: rgba(8, 11, 14, 0.45);
+  --u-editor-bg: rgba(20, 28, 35, 0.7);
+  --u-page-red-glow: rgba(176, 30, 36, 0.24);
+  --u-page-gold-glow: rgba(240, 192, 51, 0.07);
+  --u-page-texture: rgba(255, 255, 255, 0.014);
+  --u-page-base: linear-gradient(180deg, #0a0e12 0%, var(--u-bg) 60%);
+  --u-landing-red-glow: rgba(176, 30, 36, 0.34);
+  --u-landing-gold-glow: rgba(240, 192, 51, 0.08);
+  --u-landing-texture: rgba(255, 255, 255, 0.015);
+  --u-landing-card-bg: linear-gradient(180deg, rgba(22, 30, 38, 0.96), rgba(8, 11, 14, 0.98));
+  --u-landing-shadow: 0 44px 90px -42px #000;
+  --u-landing-ring: inset 0 0 0 1px rgba(240, 192, 51, 0.07);
+  --u-landing-drop: rgba(0, 0, 0, 0.55);
+  --u-join-glow: rgba(176, 30, 36, 0.2);
+  --u-install-card-bg: linear-gradient(180deg, rgba(27, 37, 45, 0.9), rgba(20, 28, 35, 0.9));
+  --u-install-card-shadow: 0 18px 38px -30px #000;
+  --u-install-banner-shadow: 0 14px 30px -22px #000;
+  --u-chip-danger-ink: #ff9a9d;
+  --u-chip-danger-bg: rgba(229, 72, 77, 0.16);
+  --u-chip-danger-line: rgba(229, 72, 77, 0.4);
+  --u-chip-warn-ink: #f0c46a;
+  --u-chip-warn-bg: rgba(240, 196, 106, 0.12);
+  --u-chip-warn-line: rgba(240, 196, 106, 0.42);
+  --u-chip-saved-ink: #9ed88b;
+  --u-chip-saved-bg: rgba(126, 199, 108, 0.14);
+  --u-chip-saved-line: rgba(126, 199, 108, 0.45);
+  --u-lumo-primary-50: rgba(176, 30, 36, 0.5);
+  --u-lumo-primary-10: rgba(176, 30, 36, 0.1);
 
   --u-display: "Anton", "Oswald", "Arial Narrow", Impact, sans-serif;
   --u-condensed: "Oswald", "Arial Narrow", sans-serif;
@@ -46,14 +97,98 @@
   --lumo-secondary-text-color: var(--u-muted);
   --lumo-tertiary-text-color: var(--u-faint);
   --lumo-primary-color: var(--u-accent);
-  --lumo-primary-color-50pct: rgba(176, 30, 36, 0.5);
-  --lumo-primary-color-10pct: rgba(176, 30, 36, 0.1);
+  --lumo-primary-color-50pct: var(--u-lumo-primary-50);
+  --lumo-primary-color-10pct: var(--u-lumo-primary-10);
   --lumo-primary-text-color: var(--u-gold);
+  --lumo-primary-contrast-color: var(--u-primary-ink);
   --lumo-error-color: var(--u-danger);
   --lumo-border-radius-s: 2px;
   --lumo-border-radius-m: 4px;
   --lumo-border-radius-l: 6px;
   --lumo-font-family: var(--u-sans);
+}
+
+/*
+ * Light mode swaps the dungeon chrome for warm parchment and iron, but keeps
+ * the crimson banners and bronze rules so the sheet still reads as DCC.
+ * The paper tokens stay close to the dark theme: the campaign sheet itself is
+ * always a physical, ink-on-parchment artifact.
+ */
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --u-bg: #e6dfd0;
+  --u-bg-2: #f0e9db;
+  --u-surface: #fbf7ee;
+  --u-surface-2: #efe7d7;
+  --u-ink: #241d15;
+  --u-muted: #5c4f3d;
+  --u-faint: #6f624e;
+  --u-line: rgba(36, 29, 21, 0.14);
+  --u-line-strong: rgba(36, 29, 21, 0.3);
+
+  --u-accent: #9c1a20;
+  --u-accent-deep: #6d1014;
+  --u-accent-text: #7d1216;
+  --u-accent-soft: rgba(156, 26, 32, 0.1);
+  --u-gold: #7a5200;
+  --u-gold-soft: rgba(122, 82, 0, 0.1);
+  --u-gold-line: rgba(122, 82, 0, 0.38);
+
+  --u-danger: #b3262b;
+  --u-danger-soft: rgba(179, 38, 43, 0.12);
+
+  --u-paper: #f1e7d1;
+  --u-paper-2: #faf3e3;
+  --u-paper-edge: #e3d3b0;
+  --u-paper-ring: rgba(122, 82, 0, 0.3);
+  --u-paper-shadow: 0 22px 45px rgba(36, 29, 21, 0.22);
+  --u-paper-panel: rgba(255, 255, 255, 0.42);
+
+  --u-header-bg: linear-gradient(180deg, rgba(251, 247, 238, 0.97), rgba(240, 233, 219, 0.94));
+  --u-header-shadow: 0 14px 26px -22px rgba(36, 29, 21, 0.45);
+  --u-brand-shadow: 0 1px 0 rgba(255, 255, 255, 0.65);
+  --u-hover: rgba(36, 29, 21, 0.06);
+  --u-avatar-bg: linear-gradient(180deg, #b3262b, var(--u-accent-deep));
+  --u-primary-bg: linear-gradient(180deg, #b3262b, #8a1418);
+  --u-primary-bg-hover: linear-gradient(180deg, #c53137, #9c1a20);
+  --u-primary-ink: #fff7e8;
+  --u-primary-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 8px 18px -12px rgba(36, 29, 21, 0.55);
+  --u-ghost-bg: rgba(122, 82, 0, 0.04);
+  --u-inset-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --u-card-bg: linear-gradient(180deg, #fbf7ee, #f5eee1);
+  --u-card-shadow: 0 16px 30px -24px rgba(36, 29, 21, 0.45);
+  --u-accent-card-glow: rgba(122, 82, 0, 0.1);
+  --u-mini-stat-bg: rgba(36, 29, 21, 0.04);
+  --u-editor-bg: rgba(251, 247, 238, 0.78);
+  --u-page-red-glow: rgba(156, 26, 32, 0.12);
+  --u-page-gold-glow: rgba(122, 82, 0, 0.08);
+  --u-page-texture: rgba(36, 29, 21, 0.018);
+  --u-page-base: linear-gradient(180deg, #f0e9db 0%, var(--u-bg) 60%);
+  --u-landing-red-glow: rgba(156, 26, 32, 0.16);
+  --u-landing-gold-glow: rgba(122, 82, 0, 0.1);
+  --u-landing-texture: rgba(36, 29, 21, 0.02);
+  --u-landing-card-bg: linear-gradient(180deg, #fdf9f1, #f4ecdd);
+  --u-landing-shadow: 0 44px 90px -46px rgba(36, 29, 21, 0.45);
+  --u-landing-ring: inset 0 0 0 1px rgba(122, 82, 0, 0.1);
+  --u-landing-drop: rgba(36, 29, 21, 0.22);
+  --u-join-glow: rgba(156, 26, 32, 0.1);
+  --u-install-card-bg: linear-gradient(180deg, #fbf7ee, #f3ecdf);
+  --u-install-card-shadow: 0 18px 38px -30px rgba(36, 29, 21, 0.5);
+  --u-install-banner-shadow: 0 14px 30px -22px rgba(36, 29, 21, 0.4);
+  --u-chip-danger-ink: #9b1419;
+  --u-chip-danger-bg: rgba(179, 38, 43, 0.1);
+  --u-chip-danger-line: rgba(179, 38, 43, 0.32);
+  --u-chip-warn-ink: #765000;
+  --u-chip-warn-bg: rgba(122, 82, 0, 0.12);
+  --u-chip-warn-line: rgba(122, 82, 0, 0.34);
+  --u-chip-saved-ink: #2f6b33;
+  --u-chip-saved-bg: rgba(47, 107, 51, 0.1);
+  --u-chip-saved-line: rgba(47, 107, 51, 0.32);
+  --u-lumo-primary-50: rgba(156, 26, 32, 0.5);
+  --u-lumo-primary-10: rgba(156, 26, 32, 0.1);
 }
 
 /* -------------------------------------------------------------------- base */
@@ -75,12 +210,12 @@ body {
   font-family: var(--u-sans);
   overflow-x: hidden;
   background:
-    radial-gradient(1100px 560px at 100% -10%, rgba(176, 30, 36, 0.24), transparent 62%),
-    radial-gradient(900px 520px at -10% 0%, rgba(240, 192, 51, 0.07), transparent 58%),
+    radial-gradient(1100px 560px at 100% -10%, var(--u-page-red-glow), transparent 62%),
+    radial-gradient(900px 520px at -10% 0%, var(--u-page-gold-glow), transparent 58%),
     repeating-linear-gradient(135deg,
-      rgba(255, 255, 255, 0.014) 0 2px,
+      var(--u-page-texture) 0 2px,
       transparent 2px 7px),
-    linear-gradient(180deg, #0a0e12 0%, var(--u-bg) 60%);
+    var(--u-page-base);
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
@@ -138,10 +273,10 @@ p {
   width: 100%;
   padding: 0.6rem 1.25rem;
   border-bottom: 2px solid var(--u-accent);
-  background: linear-gradient(180deg, rgba(13, 18, 23, 0.96), rgba(8, 11, 14, 0.9));
+  background: var(--u-header-bg);
   box-shadow:
     0 1px 0 var(--u-gold-line),
-    0 14px 28px -18px #000;
+    var(--u-header-shadow);
   backdrop-filter: blur(12px);
 }
 
@@ -226,12 +361,12 @@ p {
 
 .brand-strong {
   color: var(--u-gold);
-  text-shadow: 0 1px 0 #000;
+  text-shadow: var(--u-brand-shadow);
 }
 
 .brand-light {
   color: var(--u-ink);
-  text-shadow: 0 1px 0 #000;
+  text-shadow: var(--u-brand-shadow);
 }
 
 .app-nav {
@@ -261,7 +396,7 @@ p {
 .nav-link:hover,
 .drawer-link:hover {
   color: var(--u-ink);
-  background: rgba(242, 233, 214, 0.06);
+  background: var(--u-hover);
   border-color: var(--u-line);
 }
 
@@ -300,9 +435,8 @@ p {
   height: 2.1rem;
   border-radius: 2px;
   border: 1px solid var(--u-gold-line);
-  background:
-    linear-gradient(180deg, #c22a30, var(--u-accent-deep));
-  color: var(--u-paper-2);
+  background: var(--u-avatar-bg);
+  color: var(--u-primary-ink);
   font-family: var(--u-condensed);
   font-weight: 600;
   font-size: 0.82rem;
@@ -485,21 +619,19 @@ vaadin-drawer-toggle,
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, #c22a30, #96171d);
-  color: var(--u-paper-2);
+  background: var(--u-primary-bg);
+  color: var(--u-primary-ink);
   border-color: var(--u-gold-line);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.16),
-    0 8px 18px -12px #000;
+  box-shadow: var(--u-primary-shadow);
 }
 
 .btn-primary:hover {
-  background: linear-gradient(180deg, #d3353b, #a81b22);
+  background: var(--u-primary-bg-hover);
   border-color: var(--u-gold);
 }
 
 .btn-ghost {
-  background: rgba(240, 192, 51, 0.04);
+  background: var(--u-ghost-bg);
   border-color: var(--u-gold-line);
   color: var(--u-gold);
 }
@@ -507,7 +639,7 @@ vaadin-drawer-toggle,
 .btn-ghost:hover {
   background: var(--u-gold-soft);
   border-color: var(--u-gold);
-  color: var(--u-paper-2);
+  color: var(--u-ink);
 }
 
 .btn-primary:active,
@@ -519,6 +651,33 @@ vaadin-drawer-toggle,
 .btn-ghost.drawer-signout {
   padding: 0.45rem 0.7rem;
   font-size: 0.75rem;
+}
+
+/*
+ * Theme toggle: an icon-only ghost button. The bootstrap stamps data-theme on
+ * <html>, so CSS picks the icon that represents the mode the click will switch
+ * to without waiting for the server.
+ */
+.theme-toggle {
+  flex: 0 0 auto;
+  width: 2.35rem;
+  height: 2.35rem;
+  padding: 0;
+}
+
+.theme-toggle-icon {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+html:not([data-theme="light"]) .theme-toggle-moon,
+html[data-theme="light"] .theme-toggle-sun {
+  display: none;
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--u-gold);
+  outline-offset: 2px;
 }
 
 /* Vaadin's own buttons inherit the same condensed banner styling. */
@@ -583,26 +742,26 @@ vaadin-integer-field {
 
 .chip-quiet {
   color: var(--u-muted);
-  background: rgba(242, 233, 214, 0.05);
+  background: var(--u-hover);
   border-color: var(--u-line);
 }
 
 .chip-danger {
-  color: #ff9a9d;
-  background: var(--u-danger-soft);
-  border-color: rgba(229, 72, 77, 0.4);
+  color: var(--u-chip-danger-ink);
+  background: var(--u-chip-danger-bg);
+  border-color: var(--u-chip-danger-line);
 }
 
 .chip-warn {
-  color: #f0c46a;
-  background: rgba(240, 196, 106, 0.12);
-  border-color: rgba(240, 196, 106, 0.42);
+  color: var(--u-chip-warn-ink);
+  background: var(--u-chip-warn-bg);
+  border-color: var(--u-chip-warn-line);
 }
 
 .chip-saved {
-  color: #9ed88b;
-  background: rgba(126, 199, 108, 0.14);
-  border-color: rgba(126, 199, 108, 0.45);
+  color: var(--u-chip-saved-ink);
+  background: var(--u-chip-saved-bg);
+  border-color: var(--u-chip-saved-line);
 }
 
 /* ------------------------------------------------------------------- stats */
@@ -622,13 +781,13 @@ vaadin-integer-field {
   border-left: 3px solid var(--u-accent);
   border-radius: 3px;
   background: linear-gradient(180deg, var(--u-surface), var(--u-bg-2));
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  box-shadow: var(--u-inset-highlight);
 }
 
 .stat-card-accent {
   border-left-color: var(--u-gold);
   background:
-    radial-gradient(340px 160px at 100% 0%, rgba(240, 192, 51, 0.12), transparent 70%),
+    radial-gradient(340px 160px at 100% 0%, var(--u-accent-card-glow), transparent 70%),
     linear-gradient(180deg, var(--u-surface), var(--u-bg-2));
 }
 
@@ -665,7 +824,7 @@ vaadin-integer-field {
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--u-line);
   border-radius: 2px;
-  background: rgba(8, 11, 14, 0.45);
+  background: var(--u-mini-stat-bg);
 }
 
 .mini-stat-label {
@@ -700,11 +859,10 @@ vaadin-integer-field {
   border: 1px solid var(--u-line);
   border-top: 3px solid var(--u-accent);
   border-radius: 3px;
-  background:
-    linear-gradient(180deg, rgba(20, 28, 35, 0.98), rgba(10, 15, 19, 0.98));
+  background: var(--u-card-bg);
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.04),
-    0 16px 30px -24px #000;
+    var(--u-inset-highlight),
+    var(--u-card-shadow);
   transition: border-color 140ms ease, transform 140ms ease;
 }
 
@@ -835,11 +993,11 @@ vaadin-integer-field {
     repeating-linear-gradient(0deg,
       rgba(36, 29, 21, 0.018) 0 1px,
       transparent 1px 4px),
-    radial-gradient(120% 80% at 50% 0%, var(--u-paper-2), var(--u-paper) 55%, #ded0b0 100%);
+    radial-gradient(120% 80% at 50% 0%, var(--u-paper-2), var(--u-paper) 55%, var(--u-paper-edge) 100%);
   color: var(--u-paper-ink);
   box-shadow:
-    0 0 0 1px rgba(240, 192, 51, 0.25),
-    0 22px 55px rgba(0, 0, 0, 0.5);
+    0 0 0 1px var(--u-paper-ring),
+    var(--u-paper-shadow);
 }
 
 .paper-title {
@@ -869,7 +1027,7 @@ vaadin-integer-field {
 
 .floor-group {
   border: 2px solid var(--u-paper-ink);
-  background: rgba(255, 255, 255, 0.16);
+  background: var(--u-paper-panel);
 }
 
 .floor-group > summary {
@@ -1241,7 +1399,7 @@ vaadin-integer-field {
   border: 1px solid var(--u-line);
   border-top: 2px solid var(--u-accent);
   border-radius: 3px;
-  background: rgba(20, 28, 35, 0.7);
+  background: var(--u-editor-bg);
   overflow: hidden;
 }
 
@@ -1322,10 +1480,10 @@ vaadin-integer-field {
   place-items: center;
   padding: 3rem 1.25rem;
   background:
-    radial-gradient(900px 520px at 50% -10%, rgba(176, 30, 36, 0.34), transparent 64%),
-    radial-gradient(700px 420px at 12% 105%, rgba(240, 192, 51, 0.08), transparent 62%),
+    radial-gradient(900px 520px at 50% -10%, var(--u-landing-red-glow), transparent 64%),
+    radial-gradient(700px 420px at 12% 105%, var(--u-landing-gold-glow), transparent 62%),
     repeating-linear-gradient(135deg,
-      rgba(255, 255, 255, 0.015) 0 2px,
+      var(--u-landing-texture) 0 2px,
       transparent 2px 7px);
 }
 
@@ -1341,11 +1499,10 @@ vaadin-integer-field {
   border: 1px solid var(--u-gold-line);
   border-top: 4px solid var(--u-accent);
   border-radius: 3px;
-  background:
-    linear-gradient(180deg, rgba(22, 30, 38, 0.96), rgba(8, 11, 14, 0.98));
+  background: var(--u-landing-card-bg);
   box-shadow:
-    0 44px 90px -42px #000,
-    inset 0 0 0 1px rgba(240, 192, 51, 0.07);
+    var(--u-landing-shadow),
+    var(--u-landing-ring);
 }
 
 .landing-inner::before,
@@ -1383,7 +1540,7 @@ vaadin-integer-field {
   line-height: 0.88;
   letter-spacing: 0.01em;
   text-transform: uppercase;
-  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 4px 0 var(--u-landing-drop));
 }
 
 .landing-brand-strong {
@@ -1453,7 +1610,7 @@ vaadin-integer-field {
   place-items: center;
   padding: 2rem;
   background:
-    radial-gradient(800px 420px at 50% 0%, rgba(176, 30, 36, 0.2), transparent 65%),
+    radial-gradient(800px 420px at 50% 0%, var(--u-join-glow), transparent 65%),
     var(--u-bg);
 }
 
@@ -1696,7 +1853,7 @@ vaadin-select-list-box::part(items) {
   background:
     linear-gradient(90deg, var(--u-gold-soft), transparent 55%),
     var(--u-surface);
-  box-shadow: 0 14px 30px -22px #000;
+  box-shadow: var(--u-install-banner-shadow);
 }
 
 .install-banner.is-visible {
@@ -1759,8 +1916,8 @@ vaadin-select-list-box::part(items) {
   padding: 1.2rem 1.35rem;
   border: 1px solid var(--u-line);
   border-radius: 5px;
-  background: linear-gradient(180deg, rgba(27, 37, 45, 0.9), rgba(20, 28, 35, 0.9));
-  box-shadow: 0 18px 38px -30px #000;
+  background: var(--u-install-card-bg);
+  box-shadow: var(--u-install-card-shadow);
 }
 
 .install-page .install-card h2 {

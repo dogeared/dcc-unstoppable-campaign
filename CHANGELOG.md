@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.2.0] - 2026-12-04
+
+### Added
+
+- A light/dark theme toggle in the header and on the offline page. The choice
+  is remembered on the device, and with no saved choice the app follows the
+  operating system. The campaign sheet stays ink on parchment in both themes,
+  while the surrounding chrome, forms, dialogs, editor, install screen,
+  landing page, and offline page switch to a warm parchment light mode.
+
 ## [2.1.1] - 2026-12-04
 
 ### Fixed

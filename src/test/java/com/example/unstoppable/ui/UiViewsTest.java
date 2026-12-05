@@ -580,6 +580,22 @@ class UiViewsTest extends SpringBrowserlessTest {
     }
 
     @Test
+    void mainLayoutOffersAnAccessibleThemeToggle() {
+        MainLayout layout = new MainLayout(currentUser, authenticationContext);
+        com.vaadin.flow.component.UI.getCurrent().add(layout);
+
+        NativeButton toggle = find(NativeButton.class, layout).all().stream()
+                .filter(button -> button.getElement().hasAttribute("data-theme-toggle"))
+                .findFirst().orElseThrow();
+
+        assertTrue(toggle.getElement().getClassList().contains("theme-toggle"));
+        assertEquals("Toggle light and dark mode",
+                toggle.getElement().getAttribute("aria-label"));
+        assertEquals(2L, toggle.getChildren().count(),
+                "both theme icons are rendered and CSS shows the right one");
+    }
+
+    @Test
     void installViewExplainsEveryPlatformAndOfflineScope() {
         navigate(InstallView.class);
 
