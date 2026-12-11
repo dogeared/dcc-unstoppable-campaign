@@ -1,12 +1,14 @@
 package com.example.unstoppable.ui;
 
 import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.textfield.IntegerField;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class UiHelpersTest {
@@ -31,6 +33,18 @@ class UiHelpersTest {
         assertEquals("—", Ui.blank(null));
         assertEquals("—", Ui.blank("  "));
         assertEquals("Carl", Ui.blank("Carl"));
+    }
+
+    @Test
+    void requiredReadsAFilledNumberAndNamesAnEmptyOne() {
+        IntegerField field = new IntegerField("Starting gold");
+        field.setValue(0);
+        assertEquals(0, Ui.required(field));
+
+        field.clear();
+        IllegalArgumentException empty = assertThrows(IllegalArgumentException.class,
+                () -> Ui.required(field));
+        assertEquals("Starting gold is required", empty.getMessage());
     }
 
     @Test

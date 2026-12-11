@@ -9,7 +9,9 @@ import com.vaadin.browserless.SpringBrowserlessTest;
 import com.vaadin.browserless.ViewPackages;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.dialog.Dialog;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.select.Select;
+import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextField;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -27,6 +29,7 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.atLeastOnce;
 import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.reset;
 import static org.mockito.Mockito.verify;
 
@@ -70,6 +73,26 @@ class DialogsTest extends SpringBrowserlessTest {
         test(cancelled).open();
         test(button(cancelled, "Cancel")).click();
         assertEquals(1, saved.get());
+    }
+
+    @Test
+    void achievementDialogNamesAnEmptyXpField() {
+        AtomicInteger saved = new AtomicInteger();
+        AchievementDialog dialog = new AchievementDialog(service,
+                UiFixtures.CAMPAIGN_ID, "owner", null,
+                saved::incrementAndGet);
+        test(dialog).open();
+
+        find(IntegerField.class, dialog).first().clear();
+        test(button(dialog, "Add achievement")).click();
+
+        verify(service, never()).addAchievement(any(), any(), anyInt(), any(),
+                anyInt(), any());
+        assertEquals(0, saved.get());
+        assertTrue(dialog.isOpened());
+        assertTrue(find(Notification.class).all().stream()
+                .anyMatch(notification -> "XP is required"
+                        .equals(test(notification).getText())));
     }
 
     @Test

@@ -20,6 +20,7 @@ import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.radiobutton.RadioButtonGroup;
 import com.vaadin.flow.component.tabs.TabSheet;
 import com.vaadin.flow.component.textfield.IntegerField;
@@ -176,6 +177,36 @@ class CampaignEditorViewTest extends SpringBrowserlessTest {
         test(buttons("Save floor").getFirst()).click();
         verify(campaignService).updateFloor(eq(UiFixtures.CAMPAIGN_ID), eq("owner"),
                 eq(1), eq(30), any());
+    }
+
+    @Test
+    void savingAClearedNumberFieldNamesTheEmptyField() {
+        openEditor(new CampaignSheetFixture(UiFixtures.richSheet(AccessRole.OWNER)));
+
+        test(find(TabSheet.class).first()).select("Players");
+        integerField("Starting gold").clear();
+        test(buttons("Save player").getFirst()).click();
+        verify(campaignService, never()).updatePlayer(any(), any(), anyInt(), any(),
+                any(), any(), anyInt(), anyInt(), anyInt(), any(), any());
+        assertTrue(notificationShown("Starting gold is required"));
+
+        test(find(TabSheet.class).first()).select("Floors");
+        integerField("Boss & quest XP").clear();
+        test(buttons("Save floor").getFirst()).click();
+        verify(campaignService, never()).updateFloor(any(), any(), anyInt(), anyInt(),
+                any());
+        assertTrue(notificationShown("Boss & quest XP is required"));
+    }
+
+    private IntegerField integerField(String label) {
+        return find(IntegerField.class).all().stream()
+                .filter(field -> label.equals(field.getLabel()))
+                .findFirst().orElseThrow();
+    }
+
+    private boolean notificationShown(String text) {
+        return find(Notification.class).all().stream()
+                .anyMatch(notification -> text.equals(test(notification).getText()));
     }
 
     @Test

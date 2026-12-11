@@ -52,11 +52,11 @@ public class AchievementDialog extends Dialog {
             try {
                 if (edit) {
                     service.updateAchievement(campaignId, subject, existing.id(),
-                            floor.getValue(), name.getValue(), xp.getValue(),
+                            floor.getValue(), name.getValue(), Ui.required(xp),
                             completedAt.getValue());
                 } else {
                     service.addAchievement(campaignId, subject, floor.getValue(),
-                            name.getValue(), xp.getValue(), completedAt.getValue());
+                            name.getValue(), Ui.required(xp), completedAt.getValue());
                 }
                 close();
                 onSaved.run();
