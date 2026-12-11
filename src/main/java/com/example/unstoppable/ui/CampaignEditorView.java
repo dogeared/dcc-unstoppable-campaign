@@ -362,7 +362,7 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
             try {
                 campaignService.updatePlayer(campaignId, currentUser.id(), player.seat(),
                         crawler.getValue(), race.getValue(), crawlerClass.getValue(),
-                        health.getValue(), mana.getValue(), gold.getValue(),
+                        Ui.required(health), Ui.required(mana), Ui.required(gold),
                         signature1.getValue(), signature2.getValue());
                 CharacterPreset chosen = preset.getValue();
                 if (chosen != null && chosen != player.characterPreset()) {
@@ -543,7 +543,7 @@ public class CampaignEditorView extends VerticalLayout implements BeforeEnterObs
         Button save = new Button("Save floor", event -> {
             try {
                 campaignService.updateFloor(campaignId, currentUser.id(),
-                        floor.floorNumber(), bossXp.getValue(), notes.getValue());
+                        floor.floorNumber(), Ui.required(bossXp), notes.getValue());
                 openFloorNumber = floor.floorNumber();
                 Ui.success("Floor " + floor.floorNumber() + " saved");
                 reloadAfterFloorSave(floor.floorNumber());

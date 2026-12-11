@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Saving the editor with a number field left empty (starting health, mana or
+  gold, a floor's boss & quest XP, or an achievement's XP) showed a raw Java
+  error ("Cannot invoke "java.lang.Integer.intValue()" ..."). It now names the
+  empty field, for example "Starting gold is required", and saves nothing.
+
 ## [2.2.0] - 2026-12-04
 
 ### Added

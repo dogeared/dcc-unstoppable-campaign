@@ -2,6 +2,7 @@ package com.example.unstoppable.ui;
 
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.textfield.IntegerField;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -23,6 +24,19 @@ public final class Ui {
         Notification notification = Notification.show(message, 6000,
                 Notification.Position.BOTTOM_START);
         notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
+    }
+
+    /**
+     * Reads a number the user must fill in. A cleared or unparseable
+     * IntegerField holds null, which would otherwise fail with a
+     * NullPointerException when it is passed on as an int.
+     */
+    public static int required(IntegerField field) {
+        Integer value = field.getValue();
+        if (value == null) {
+            throw new IllegalArgumentException(field.getLabel() + " is required");
+        }
+        return value;
     }
 
     public static String date(LocalDate date) {
